@@ -282,13 +282,11 @@
 }
 .project-gradient.alice-gradient,
 .fragment.case-status-card.alice-gradient {
-  background: radial-gradient(ellipse at 82% 15%, #8857ef, transparent 62%),
-    linear-gradient(135deg, #17132d, #402675 66%, #4f3fb5);
+  background: #302541 url("previews/alice-background.webp") center / cover no-repeat;
 }
 .project-gradient.atom-gradient,
 .fragment.case-status-card.atom-gradient {
-  background: radial-gradient(ellipse at 84% 10%, #197e85, transparent 60%),
-    linear-gradient(135deg, #10171b, #10474e 68%, #16727a);
+  background: #23464b url("previews/atom-background.webp") center / cover no-repeat;
 }
 .fragment.case-status-card {
   display: flex;
@@ -306,23 +304,33 @@
 .case-status-label { font-size: .875rem; }
 .case-status-lock {
   position: absolute;
-  top: 26px;
-  right: 22px;
-  width: 18px;
-  height: 13px;
-  border: 2px solid currentColor;
-  border-radius: 4px;
+  top: 50%;
+  left: 50%;
+  width: 28px;
+  height: 30px;
+  transform: translate(-50%, -50%);
 }
-.case-status-lock::before {
+.case-status-lock::before,
+.case-status-lock::after {
   content: "";
   position: absolute;
-  left: 2px;
-  bottom: 100%;
-  width: 10px;
-  height: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
   border: 2px solid currentColor;
+}
+.case-status-lock::before {
+  top: 0;
+  width: 16px;
+  height: 14px;
   border-bottom: 0;
-  border-radius: 6px 6px 0 0;
+  border-radius: 8px 8px 0 0;
+}
+.case-status-lock::after {
+  bottom: 0;
+  width: 28px;
+  height: 18px;
+  border-radius: 5px;
 }
 .case-status-cover {
   display: grid;
