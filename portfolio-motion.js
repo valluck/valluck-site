@@ -216,7 +216,10 @@ function openFolder(button) {
           screen.src = 'previews/maps-request-full.webp';
           screen.alt = '';
           screen.decoding = 'async';
-          artwork.append(screen);
+          const phone = document.createElement('span');
+          phone.className = 'maps-iphone';
+          phone.append(screen);
+          artwork.append(phone);
         }
       } else {
         artwork.className = 'case-card-wire';

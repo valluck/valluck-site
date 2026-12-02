@@ -198,36 +198,73 @@
   position: relative;
   display: block;
   width: 100%;
+  aspect-ratio: 2 / 1;
+  background: linear-gradient(110deg, #ddc9e8, #f8e6e5);
 }
 .maps-cover-frame > img:first-child,
 .case-card .maps-cover-frame > img:first-child {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: contain;
+  transform: scaleX(-1);
+  scale: 1;
 }
-.savings-cover.maps-cover-frame > img:first-child,
 .savings-hero .savings-cover.maps-cover-frame > img {
   scale: 1;
 }
-.folder-art .maps-cover-frame > img.maps-cover-screen,
-.savings-cover.maps-cover-frame > img.maps-cover-screen {
+.maps-iphone {
   position: absolute;
   top: 50%;
-  left: 80%;
-  width: auto;
-  height: 83%;
-  object-fit: contain;
+  left: 21%;
+  height: 84%;
+  max-width: 32%;
+  aspect-ratio: 942 / 2048;
   transform: translate(-50%, -50%) rotate(-7deg);
-  filter: drop-shadow(0 5px 9px #24113666);
+  display: grid;
+  padding: .8%;
+  border-radius: 13% / 6%;
+  background: linear-gradient(130deg, #64616c, #19191d 28%, #101014 75%, #6f6b78);
+  box-shadow: 0 5px 12px #24113662;
+}
+.maps-iphone::after {
+  content: "";
+  position: absolute;
+  top: 3%;
+  left: 50%;
+  width: 31%;
+  height: 3.6%;
+  border-radius: 999px;
+  background: #101015;
+  transform: translateX(-50%);
+}
+.maps-iphone img.maps-cover-screen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
 }
 .folder.projects .folder-preview.maps-folder-preview {
-  display: grid;
-  align-content: center;
-  background: #e8dbe5;
+  background: linear-gradient(110deg, #ddc9e8, #f8e6e5);
+}
+.folder-preview .maps-cover-frame,
+.case-card .maps-cover-frame {
+  height: 100%;
+  aspect-ratio: auto;
+}
+:is(.folder-preview, .case-card) .maps-cover-frame > img:first-child {
+  position: absolute;
+  top: 50%;
+  height: auto;
+  transform: translateY(-50%) scaleX(-1);
+  mask-image: linear-gradient(transparent, #000 13%, #000 87%, transparent);
+}
+:is(.folder-preview, .case-card) .maps-iphone {
+  height: 76%;
 }
 .fragment.case-card:has(> .maps-cover-frame) {
-  align-items: center;
+  align-items: stretch;
   background: #e8dbe5;
 }
 #panel-booking .savings-hero {
