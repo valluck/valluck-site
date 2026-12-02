@@ -153,7 +153,8 @@ function translateSpace() {
   folderTitle.textContent = folder.querySelector('strong').textContent.trim().replace(/\s+/g, ' ');
   for (const button of world.querySelectorAll('.fragment')) {
     if (button.heading) button.lastElementChild.textContent = button.heading.textContent;
-    else button.setAttribute('aria-label', conceptLabel(Number(button.dataset.conceptIndex)));
+    else if (button.dataset.conceptIndex !== undefined) button.setAttribute('aria-label', conceptLabel(Number(button.dataset.conceptIndex)));
+    if (button.statusLabel) button.statusLabel.textContent = isEnglish ? 'Project in development' : 'Проект в разработке';
   }
 }
 
@@ -163,7 +164,7 @@ function openFolder(button) {
   const id = button.dataset.folder;
   const isMediaFolder = id === 'concepts' || id === 'personal';
   if (isMediaFolder) selectMediaFolder(id);
-  const folderLayouts = isMediaFolder ? conceptLayouts : mediaLayouts.personal.map(layout => ({
+  const folderLayouts = isMediaFolder ? conceptLayouts : caseLayouts.map(layout => ({
     ...layout, x: compactFolderX(layout.x), width: 280, height: 200
   }));
   folderDepth = Math.max(...folderLayouts.map(layout => layout.depth));
@@ -198,6 +199,22 @@ function openFolder(button) {
       tile.setAttribute('aria-haspopup', 'dialog');
       tile.append(makeConceptMedia(index, true));
       tile.style.setProperty('--sway-delay', `-${index * .83}s`);
+    } else if (!panel || panel.id === 'panel-alice') {
+      tile.classList.add('case-card', 'case-status-card', 'project-gradient', panel ? 'alice-gradient' : 'atom-gradient');
+      if (!panel) tile.setAttribute('aria-disabled', 'true');
+      const title = document.createElement('strong');
+      title.textContent = panel ? tile.heading.textContent : 'Атом';
+      const status = document.createElement('span');
+      status.className = 'case-status-label';
+      status.textContent = 'Проект в разработке';
+      tile.statusLabel = status;
+      if (!panel) {
+        const lock = document.createElement('span');
+        lock.className = 'case-status-lock';
+        lock.setAttribute('aria-hidden', 'true');
+        tile.append(lock);
+      }
+      tile.append(status, title);
     } else {
       const cover = panel.id === 'panel-savings' ? 'savings/project-card.webp' : panel.id === 'panel-booking' ? 'previews/maps-scene.webp' : null;
       const artwork = document.createElement(cover ? 'figure' : 'span');
@@ -239,7 +256,7 @@ function openFolder(button) {
       tile.style.removeProperty('--turn');
     });
     tile.addEventListener('click', event => {
-      if (event.detail && moved) return;
+      if (tile.matches('[aria-disabled=true]') || (event.detail && moved)) return;
       if (isMediaFolder) {
         conceptTrigger = tile;
         const card = viewerCardFrame(tile);
@@ -1164,6 +1181,11 @@ const mediaLayouts = { concepts: [
   { x: 710, y: 295, width: 160, height: 235, angle: 6, depth: 160, yaw: -12 }
 ] };
 
+const caseLayouts = [
+  ...mediaLayouts.personal,
+  { x: 290, y: 610, angle: 4, depth: 260, yaw: 10 },
+  { x: 735, y: 600, angle: -5, depth: 360, yaw: -10 }
+];
 const compactFolderX = x => 500 + (x - 500) * .74;
 
 function selectMediaFolder(id) {

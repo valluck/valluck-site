@@ -721,7 +721,7 @@ body:has(.resume-viewer[open]) { overflow: hidden; }
 .resume-canvas:active { cursor: grabbing; }
 .resume-page {
   display: block;
-  aspect-ratio: 595 / 1233;
+  aspect-ratio: auto;
   width: auto;
   height: auto;
   max-width: calc(100% - 40px);
