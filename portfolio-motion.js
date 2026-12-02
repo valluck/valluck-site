@@ -99,7 +99,9 @@ function fit(reference = foregroundCard) {
   if (reference) {
     const initialDepth = Math.max(distance(reference.depth), nearClip);
     const referenceWidth = reference.width * focalLength / initialDepth;
-    const targetWidth = Math.min(camera.clientWidth * .44, camera.clientHeight * .82);
+    const targetWidth = folder?.dataset.folder === 'projects'
+      ? Math.min(camera.clientWidth * .40, camera.clientHeight * .56)
+      : Math.min(camera.clientWidth * .44, camera.clientHeight * .82);
     folderScale = targetWidth / referenceWidth;
   }
   x = 0;
@@ -164,9 +166,7 @@ function openFolder(button) {
   const id = button.dataset.folder;
   const isMediaFolder = id === 'concepts' || id === 'personal';
   if (isMediaFolder) selectMediaFolder(id);
-  const folderLayouts = isMediaFolder ? conceptLayouts : caseLayouts.map(layout => ({
-    ...layout, x: compactFolderX(layout.x), width: 280, height: 200
-  }));
+  const folderLayouts = isMediaFolder ? conceptLayouts : caseLayouts;
   folderDepth = Math.max(...folderLayouts.map(layout => layout.depth));
   homeSpace.hidden = true;
   homeZoom.hidden = true;
@@ -246,7 +246,7 @@ function openFolder(button) {
       tile.append(artwork, document.createElement('span'));
     }
     tile.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' || event.buttons || reducedMotion.matches) return;
+      if (!isMediaFolder || event.pointerType !== 'mouse' || event.buttons || reducedMotion.matches) return;
       const rect = tile.getBoundingClientRect();
       tile.style.setProperty('--pitch', `${(0.5 - (event.clientY - rect.top) / rect.height) * 12}deg`);
       tile.style.setProperty('--turn', `${((event.clientX - rect.left) / rect.width - 0.5) * 12}deg`);
@@ -1182,10 +1182,10 @@ const mediaLayouts = { concepts: [
 ] };
 
 const caseLayouts = [
-  ...mediaLayouts.personal,
-  { x: 290, y: 610, angle: 4, depth: 260, yaw: 10 },
-  { x: 735, y: 600, angle: -5, depth: 360, yaw: -10 }
-];
+  { x: 338, y: 205 }, { x: 662, y: 205 },
+  { x: 338, y: 435 }, { x: 662, y: 435 }
+].map(position => ({ ...position, width: 280, height: 200, depth: 0, angle: 0, yaw: 0 }));
+
 const compactFolderX = x => 500 + (x - 500) * .74;
 
 function selectMediaFolder(id) {
