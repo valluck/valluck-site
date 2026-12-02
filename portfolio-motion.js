@@ -199,7 +199,7 @@ function openFolder(button) {
       tile.append(makeConceptMedia(index, true));
       tile.style.setProperty('--sway-delay', `-${index * .83}s`);
     } else {
-      const cover = panel.id === 'panel-savings' ? 'savings/project-card.webp' : panel.id === 'panel-booking' ? 'previews/maps-request.webp' : null;
+      const cover = panel.id === 'panel-savings' ? 'savings/project-card.webp' : panel.id === 'panel-booking' ? 'previews/maps-scene.webp' : null;
       const artwork = document.createElement(cover ? 'figure' : 'span');
       artwork.setAttribute('aria-hidden', 'true');
       if (cover) {
@@ -209,6 +209,15 @@ function openFolder(button) {
         image.alt = '';
         image.decoding = 'async';
         artwork.append(image);
+        if (panel.id === 'panel-booking') {
+          artwork.classList.add('maps-cover-frame');
+          const screen = new Image(942, 2048);
+          screen.className = 'maps-cover-screen';
+          screen.src = 'previews/maps-request-full.webp';
+          screen.alt = '';
+          screen.decoding = 'async';
+          artwork.append(screen);
+        }
       } else {
         artwork.className = 'case-card-wire';
         artwork.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
