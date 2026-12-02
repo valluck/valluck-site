@@ -164,7 +164,7 @@
 }
 #panel-booking {
   --savings-width: 720px;
-  --savings-inset: clamp(10px, 3vw, 36px);
+  --savings-inset: max(0px, calc((100% - var(--savings-width)) / 2));
 }
 .case-mode .reading:has(#panel-booking:not([hidden])) {
   container-type: inline-size;
