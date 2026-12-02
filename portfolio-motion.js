@@ -216,10 +216,10 @@ function openFolder(button) {
           screen.src = 'previews/maps-request-full.webp';
           screen.alt = '';
           screen.decoding = 'async';
-          const phone = document.createElement('span');
-          phone.className = 'maps-iphone';
-          phone.append(screen);
-          artwork.append(phone);
+          const interfaceFrame = document.createElement('span');
+          interfaceFrame.className = 'maps-interface';
+          interfaceFrame.append(screen);
+          artwork.append(interfaceFrame);
         }
       } else {
         artwork.className = 'case-card-wire';
