@@ -225,7 +225,8 @@
   filter: drop-shadow(0 5px 12px #24113662);
 }
 #panel-booking .maps-interface {
-  top: 55%;
+  top: 64%;
+  height: 65%;
 }
 .maps-interface img.maps-cover-screen {
   display: block;
