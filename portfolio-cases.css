@@ -302,13 +302,18 @@
   line-height: 1.1;
 }
 .case-status-label { font-size: .875rem; }
+.fragment.case-status-card.atom-gradient {
+  padding-top: 0;
+  gap: 0;
+}
+.atom-gradient > .case-status-label { margin-bottom: 7px; }
 .case-status-lock {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  position: relative;
+  align-self: center;
+  flex: none;
   width: 28px;
   height: 30px;
-  transform: translate(-50%, -50%);
+  margin-block: auto;
 }
 .case-status-lock::before,
 .case-status-lock::after {
