@@ -156,7 +156,12 @@ function translateSpace() {
   for (const button of world.querySelectorAll('.fragment')) {
     if (button.heading) button.lastElementChild.textContent = button.heading.textContent;
     else if (button.dataset.conceptIndex !== undefined) button.setAttribute('aria-label', conceptLabel(Number(button.dataset.conceptIndex)));
-    if (button.statusLabel) button.statusLabel.textContent = isEnglish ? 'Project in development' : 'Проект в разработке';
+    if (button.statusLabel) {
+      const status = button.heading
+        ? { ru: 'Проект в разработке', en: 'Project in development' }
+        : { ru: 'Скоро появится', en: 'Coming soon' };
+      button.statusLabel.textContent = isEnglish ? status.en : status.ru;
+    }
   }
 }
 
@@ -206,7 +211,6 @@ function openFolder(button) {
       title.textContent = panel ? tile.heading.textContent : 'Атом';
       const status = document.createElement('span');
       status.className = 'case-status-label';
-      status.textContent = 'Проект в разработке';
       tile.statusLabel = status;
       if (!panel) {
         const lock = document.createElement('span');
