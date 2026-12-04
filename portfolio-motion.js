@@ -699,12 +699,13 @@ let resumeView;
 let resumeDrag;
 
 function positionResumeAtTop() {
-  const canvas = resumeCanvas.getBoundingClientRect();
-  const fitWidth = (canvas.width - 24) / resumePage.offsetWidth;
-  const scale = stackedHome.matches ? fitWidth : 2 * Math.min(2.2, fitWidth);
-  const centeredTop = canvas.top + (canvas.height - resumePage.offsetHeight * scale) / 2;
+  resumePage.style.removeProperty('transform');
+  const page = resumePage.getBoundingClientRect();
+  const fitWidth = Math.max(.5, (resumeCanvas.clientWidth - 24) / page.width);
+  const scale = stackedHome.matches ? fitWidth : Math.min(5, 2 * Math.min(2.2, fitWidth));
   const top = resumeTools.getBoundingClientRect().bottom + 16;
-  resumeView = { x: 0, y: top - centeredTop, scale, atTop: true };
+  const scaledTop = page.top + (1 - scale) * page.height / 2;
+  resumeView = { x: 0, y: top - scaledTop, scale, atTop: true };
   renderResume();
 }
 
@@ -712,7 +713,7 @@ function renderResume() {
   const maxX = resumeCanvas.clientWidth / 2 + resumePage.offsetWidth * resumeView.scale / 2 - 40;
   const maxY = resumeCanvas.clientHeight / 2 + resumePage.offsetHeight * resumeView.scale / 2 - 40;
   resumeView.x = Math.max(-maxX, Math.min(maxX, resumeView.x));
-  resumeView.y = Math.max(-maxY, Math.min(maxY, resumeView.y));
+  if (!resumeView.atTop) resumeView.y = Math.max(-maxY, Math.min(maxY, resumeView.y));
   resumePage.style.transform = `translate(${resumeView.x}px, ${resumeView.y}px) scale(${resumeView.scale})`;
 }
 
@@ -792,9 +793,11 @@ resumeViewer.addEventListener('close', () => {
   resumePage.style.removeProperty('transform');
   resumeButton.focus({ preventScroll: true });
 });
-window.addEventListener('resize', () => {
-  if (resumeViewer.open && resumeView.atTop) positionResumeAtTop();
-});
+function keepResumeAtTop() {
+  if (resumeViewer.open && resumeView?.atTop) positionResumeAtTop();
+}
+window.addEventListener('resize', keepResumeAtTop);
+resumePage.addEventListener('load', keepResumeAtTop);
 
 for (const button of languageButtons) button.addEventListener('click', translateSpace);
 foldersButton.addEventListener('click', () => {

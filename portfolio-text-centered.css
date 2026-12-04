@@ -604,7 +604,7 @@ body:has(.concept-viewer[open]) { overflow: hidden; }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: url("about/resume.webp?v=8ce5a860c8") center top / 100% auto no-repeat;
+  background: url("about/resume-preview.webp?v=7aceeb01e9") center top / 100% auto no-repeat;
   filter: blur(10px);
   mask-image: linear-gradient(to bottom, transparent 82%, #000 91%);
 }
