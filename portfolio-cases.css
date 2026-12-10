@@ -407,8 +407,28 @@
   font-weight: 700;
 }
 .alice-pill-green { background: var(--alice-lime); }
-.alice-moment .alice-pill { margin-block: 8px 4px; }
-.alice-moment img { display: block; width: 100%; height: clamp(130px, 22vw, 230px); object-fit: contain; margin-bottom: 12px; }
+.alice-moment {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: start;
+}
+.alice-moment .alice-pill {
+  justify-self: start;
+  margin-block: 8px 4px;
+}
+.alice-moment img {
+  display: block;
+  width: 100%;
+  height: clamp(130px, 22vw, 230px);
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+.alice-moment img[src$="/pasha-morning.webp"] {
+  /* The morning artwork has a taller silhouette within its transparent canvas. */
+  scale: .92;
+}
 .alice-media img, .alice-persona img { display: block; width: 100%; height: auto; object-fit: contain; }
 .alice-video {
   margin: clamp(32px, 5vw, 64px) auto 0;
