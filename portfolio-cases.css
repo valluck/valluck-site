@@ -406,7 +406,6 @@
   font-size: .88rem;
   font-weight: 700;
 }
-.alice-case p.alice-pill { color: #171321; }
 .alice-pill-green { background: var(--alice-lime); }
 .alice-moment .alice-pill { margin-block: 8px 4px; }
 .alice-moment img { display: block; width: 100%; height: clamp(130px, 22vw, 230px); object-fit: contain; margin-bottom: 12px; }
