@@ -414,6 +414,7 @@
   margin: clamp(32px, 5vw, 64px) auto 0;
 }
 .alice-video-interface { width: min(100%, 560px); }
+.alice-video-robot { width: min(100%, 640px); }
 .alice-video video {
   display: block;
   width: 100%;
