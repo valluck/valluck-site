@@ -37,6 +37,26 @@
   @media (prefers-reduced-motion: no-preference) {
     .site-loader { transition: opacity .22s ease, visibility .22s; }
   }
+
+  @media (any-hover: hover) and (any-pointer: fine) {
+    html.portfolio-cursor-active, html.portfolio-cursor-active * { cursor: none !important; }
+  }
+  .portfolio-cursor {
+    position: fixed;
+    z-index: 2147483647;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #fff;
+    mix-blend-mode: difference;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  .portfolio-cursor:not([hidden]) { display: block; }
+  .portfolio-cursor-large { scale: 2.65; }
+  @media (prefers-reduced-motion: no-preference) {
+    .portfolio-cursor { transition: scale .16s ease-out; }
+  }
 </style>
 <script>
   (() => {
@@ -68,11 +88,11 @@
     });
   })();
 </script>
-<link rel="stylesheet" href="portfolio-text-centered.css?v=resume-top">
+<link rel="stylesheet" href="portfolio-text-centered.css?v=contrast-cursor">
 <link rel="stylesheet" href="portfolio-cases.css?v=alice-pasha-alignment">
 <link rel="stylesheet" href="portfolio-savings.css">
-<link rel="stylesheet" href="portfolio-design30.css?v=pointer-tilt">
-<script src="portfolio-motion.js?v=design30-pointer-tilt" defer></script>
+<link rel="stylesheet" href="portfolio-design30.css?v=case-previews">
+<script src="portfolio-motion.js?v=contrast-cursor" defer></script>
 <script src="portfolio-design30.js?v=pointer-tilt" defer></script>
 <script src="portfolio-savings.js?v=wide-maps" defer></script>
 <script src="portfolio-comments.js" defer></script>
@@ -213,7 +233,7 @@
     <div class="home-canvas">
   <section class="shelf" id="home-projects" aria-label="Проекты / Projects">
     <div class="folder-grid">
-    <button type="button" class="folder projects" data-folder="projects"><span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="savings/project-card.webp" alt="" decoding="async" draggable="false"></span><span class="folder-preview maps-folder-preview"><span class="maps-cover-frame"><img src="previews/maps-scene.webp" alt="" decoding="async" draggable="false"><span class="maps-interface"><img class="maps-cover-screen" src="previews/maps-request-full.webp" alt="" decoding="async" draggable="false"></span></span></span><span class="folder-preview project-gradient alice-gradient"></span><span class="folder-preview project-gradient atom-gradient"></span><span class="folder-front"></span></span><strong data-en="Cases">Кейсы</strong></button>
+    <button type="button" class="folder projects" data-folder="projects"><span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="savings/project-card.webp" alt="" decoding="async" draggable="false"></span><span class="folder-preview maps-folder-preview"><span class="maps-cover-frame"><img src="previews/maps-scene.webp" alt="" decoding="async" draggable="false"><span class="maps-interface"><img class="maps-cover-screen" src="previews/maps-request-full.webp" alt="" decoding="async" draggable="false"></span></span></span><span class="folder-preview project-gradient alice-gradient"></span><span class="folder-front"></span></span><strong data-en="Cases">Кейсы</strong></button>
     <button type="button" class="folder concepts" data-folder="concepts"><span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="previews/robotaxi.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/bosch.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/zoom.webp" decoding="async" alt="" draggable="false"></span><span class="folder-front"></span></span><strong data-en="Concepts">Концепты</strong></button>
     <button type="button" class="folder personal" data-folder="personal"><span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="previews/poster-1.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/weve.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/poster-2.webp" decoding="async" alt="" draggable="false"></span><span class="folder-front"></span></span><strong data-en="Personal">Для себя</strong></button>
     <button type="button" class="folder design30-folder" data-folder="design30" aria-haspopup="dialog" aria-controls="design30-viewer">

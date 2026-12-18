@@ -1398,90 +1398,46 @@ conceptMedia.addEventListener('pointerup', event => {
 });
 conceptMedia.addEventListener('pointercancel', () => { swipeStart = undefined; });
 
-function setupCursorTrail() {
-  const canShowTrail = matchMedia('(any-pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const trail = document.createElement('canvas');
-  const ink = trail.getContext('2d');
-  if (!ink) return;
-  trail.className = 'cursor-trail';
-  trail.setAttribute('aria-hidden', 'true');
+function setupPortfolioCursor() {
+  const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const cursor = document.createElement('span');
+  cursor.className = 'portfolio-cursor';
+  cursor.setAttribute('aria-hidden', 'true');
+  const root = document.documentElement;
+  const interactive = 'a[href], button:not(:disabled), summary, label, [role="button"], [data-panning]';
+  const native = 'textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), [contenteditable]:not([contenteditable="false"]), video[controls], iframe';
 
-  const lifetime = 180;
-  let points = [];
-  let frame = 0;
-
-  function clear() {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    points = [];
-    ink.clearRect(0, 0, trail.width, trail.height);
-  }
-
-  function draw(now) {
-    points = points.filter(point => now - point.time < lifetime);
-    ink.clearRect(0, 0, trail.width, trail.height);
-    if (points.length < 2) {
-      frame = 0;
-      return;
-    }
-
-    const start = points[0];
-    const tip = points.at(-1);
-    const fade = Math.max(0, 1 - (now - tip.time) / lifetime);
-    const color = ink.createLinearGradient(start.x, start.y, tip.x, tip.y);
-    color.addColorStop(0, '#47b7f220');
-    color.addColorStop(.65, '#66cafa');
-    color.addColorStop(1, '#b0e7ff');
-
-    ink.beginPath();
-    ink.moveTo(start.x, start.y);
-    for (let index = 1; index < points.length - 1; index++) {
-      const point = points[index];
-      const next = points[index + 1];
-      ink.quadraticCurveTo(point.x, point.y, (point.x + next.x) / 2, (point.y + next.y) / 2);
-    }
-    ink.lineTo(tip.x, tip.y);
-    ink.lineJoin = 'round';
-    ink.lineCap = 'butt';
-    ink.globalAlpha = .8 * fade * fade;
-    ink.strokeStyle = start.x === tip.x && start.y === tip.y ? '#66cafa' : color;
-    ink.shadowBlur = 8;
-    ink.shadowColor = '#47b7f2';
-    ink.lineWidth = 2;
-    ink.stroke();
-    frame = requestAnimationFrame(draw);
+  function hide() {
+    root.classList.remove('portfolio-cursor-active');
+    cursor.hidden = true;
   }
 
   document.addEventListener('pointermove', event => {
-    if (!canShowTrail.matches || event.pointerType !== 'mouse') return;
-    const cursor = getComputedStyle(event.target).cursor;
-    if (event.buttons || !cursor.startsWith('url(') || !/\)\s+8\s+6,\s*(?:auto|pointer)$/.test(cursor)) {
-      if (frame) clear();
+    const target = event.target;
+    if (!finePointer.matches || event.pointerType !== 'mouse' || !(target instanceof Element) || target.closest(native)) {
+      hide();
       return;
     }
 
-    const layer = event.target.closest('dialog[open], [popover]:popover-open') || document.body;
-    if (trail.parentElement !== layer || trail.width !== innerWidth || trail.height !== innerHeight) {
-      clear();
-      trail.width = innerWidth;
-      trail.height = innerHeight;
-      layer.append(trail);
-    }
-
-    const now = performance.now();
-    const last = points.at(-1);
-    if (last && (now - last.time > 65 || Math.hypot(event.clientX - last.x, event.clientY - last.y) > 80)) {
-      points = [];
-    }
-    points.push({ x: event.clientX, y: event.clientY, time: now });
-    if (points.length > 28) points.shift();
-    if (!frame) frame = requestAnimationFrame(draw);
+    const layer = target.closest('dialog[open], [popover]:popover-open') || document.body;
+    if (cursor.parentElement !== layer) layer.append(cursor);
+    cursor.style.left = `${event.clientX}px`;
+    cursor.style.top = `${event.clientY}px`;
+    cursor.classList.toggle('portfolio-cursor-large', Boolean(target.closest(interactive)));
+    cursor.hidden = false;
+    root.classList.add('portfolio-cursor-active');
   }, { passive: true });
 
-  document.addEventListener('pointerdown', () => { if (frame) clear(); }, true);
-  document.addEventListener('pointerout', event => { if (!event.relatedTarget && frame) clear(); });
-  window.addEventListener('blur', clear);
-  canShowTrail.addEventListener('change', clear);
+  document.addEventListener('pointerout', event => {
+    if (!event.relatedTarget || event.relatedTarget instanceof Element && event.relatedTarget.closest(native)) hide();
+  });
+  document.addEventListener('pointercancel', hide);
+  document.addEventListener('close', hide, true);
+  document.addEventListener('toggle', event => {
+    if (cursor.parentElement === event.target && event.newState === 'closed') hide();
+  }, true);
+  window.addEventListener('blur', hide);
+  finePointer.addEventListener('change', hide);
 }
 
-setupCursorTrail();
+setupPortfolioCursor();
