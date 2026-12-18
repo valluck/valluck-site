@@ -81,7 +81,6 @@
       video.autoplay = true;
       video.playsInline = true;
       video.preload = 'metadata';
-      video.controls = fullSize;
       video.src = source;
       return video;
     }
@@ -93,9 +92,12 @@
   }
 
   function openWork(work) {
+    if (!activeWorkId) galleryScroll = dialog.scrollTop;
     activeWorkId = work.id;
-    galleryScroll = dialog.scrollTop;
     projectTitle.textContent = work.title;
+    project.querySelectorAll('.design30-prev, .design30-next').forEach(button => {
+      button.disabled = latestWorks.length < 2;
+    });
     project.querySelector('.design30-original').href = `https://www.design30.club/ru/work/${work.id}`;
     const paragraphs = work.brief ? work.brief.split(/\n\s*\n/).map(text => {
       const paragraph = document.createElement('p');
@@ -111,6 +113,13 @@
     dialog.removeAttribute('aria-label');
     dialog.scrollTop = 0;
     projectTitle.focus({ preventScroll: true });
+  }
+
+  function stepWork(direction) {
+    const index = latestWorks?.findIndex(work => work.id === activeWorkId) ?? -1;
+    if (index < 0 || latestWorks.length < 2) return;
+    const nextIndex = (index + direction + latestWorks.length) % latestWorks.length;
+    openWork(latestWorks[nextIndex]);
   }
 
   function closeWork() {
@@ -167,6 +176,13 @@
   }
 
   project.querySelector('.design30-return').addEventListener('click', closeWork);
+  project.querySelector('.design30-prev').addEventListener('click', () => stepWork(-1));
+  project.querySelector('.design30-next').addEventListener('click', () => stepWork(1));
+  project.addEventListener('keydown', event => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    stepWork(event.key === 'ArrowLeft' ? -1 : 1);
+  });
   dialog.addEventListener('cancel', event => {
     if (!activeWorkId) return;
     event.preventDefault();

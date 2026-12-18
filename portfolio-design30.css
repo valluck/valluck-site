@@ -53,6 +53,8 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
   background: transparent;
   text-align: start;
   cursor: pointer;
+  border-radius: 20px;
+  overflow: hidden;
 }
 .design30-work video {
   display: block;
@@ -120,8 +122,8 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .design30-work :is(img, video) { transition: scale .25s ease, box-shadow .25s ease; }
-  .design30-work:is(:hover, :focus-visible) :is(img, video) {
+  .design30-work { transition: scale .25s ease, box-shadow .25s ease; }
+  .design30-work:is(:hover, :focus-visible) {
     scale: 1.045;
     box-shadow: 0 24px 55px #060606b0;
   }

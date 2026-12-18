@@ -71,9 +71,9 @@
 <link rel="stylesheet" href="portfolio-text-centered.css?v=resume-top">
 <link rel="stylesheet" href="portfolio-cases.css?v=alice-pasha-alignment">
 <link rel="stylesheet" href="portfolio-savings.css">
-<link rel="stylesheet" href="portfolio-design30.css?v=folder-previews">
+<link rel="stylesheet" href="portfolio-design30.css?v=project-nav">
 <script src="portfolio-motion.js?v=design30" defer></script>
-<script src="portfolio-design30.js?v=media-grid" defer></script>
+<script src="portfolio-design30.js?v=project-nav" defer></script>
 <script src="portfolio-savings.js?v=wide-maps" defer></script>
 <script src="portfolio-comments.js" defer></script>
 <script src="portfolio-music.js" type="module"></script>
@@ -382,12 +382,16 @@
   </template>
   <dialog class="design30-viewer" id="design30-viewer" aria-label="Design30">
     <div class="design30-content" data-design30-gallery>
-      <form class="space-bar" method="dialog"><button class="folder-return" type="submit" aria-label="На главную / Back to home"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11.5 4 6.5 9l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
+      <form class="space-bar" method="dialog"><button class="folder-return" type="submit" aria-label="На главную / Back to home"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11.5 4 6.5 9l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Design30</h2></form>
       <p class="design30-status" role="status"></p>
       <div class="design30-grid"></div>
     </div>
     <article class="design30-content design30-project" hidden>
-      <div class="space-bar"><button class="folder-return design30-return" type="button" aria-label="К работам Design30 / Back to Design30"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M11.5 4 6.5 9l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+      <div class="space-bar">
+        <button class="folder-return design30-return" type="button" data-en="Back to work">К работам</button>
+        <button type="button" class="design30-prev" aria-label="Предыдущий файл / Previous file"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><polyline points="12,3 6,9 12,15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="design30-next" aria-label="Следующий файл / Next file"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true"><polyline points="6,3 12,9 6,15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
       <h2 class="design30-project-title" id="design30-project-title" tabindex="-1"></h2>
       <div class="design30-project-media"></div>
       <section class="design30-brief" hidden>
