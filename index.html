@@ -71,7 +71,9 @@
 <link rel="stylesheet" href="portfolio-text-centered.css?v=resume-top">
 <link rel="stylesheet" href="portfolio-cases.css?v=alice-pasha-alignment">
 <link rel="stylesheet" href="portfolio-savings.css">
-<script src="portfolio-motion.js?v=resume-top" defer></script>
+<link rel="stylesheet" href="portfolio-design30.css">
+<script src="portfolio-motion.js?v=design30" defer></script>
+<script src="portfolio-design30.js" defer></script>
 <script src="portfolio-savings.js?v=wide-maps" defer></script>
 <script src="portfolio-comments.js" defer></script>
 <script src="portfolio-music.js" type="module"></script>
@@ -211,6 +213,10 @@
     <button type="button" class="folder projects" data-folder="projects"><span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="savings/project-card.webp" alt="" decoding="async" draggable="false"></span><span class="folder-preview maps-folder-preview"><span class="maps-cover-frame"><img src="previews/maps-scene.webp" alt="" decoding="async" draggable="false"><span class="maps-interface"><img class="maps-cover-screen" src="previews/maps-request-full.webp" alt="" decoding="async" draggable="false"></span></span></span><span class="folder-preview project-gradient alice-gradient"></span><span class="folder-preview project-gradient atom-gradient"></span><span class="folder-front"></span></span><strong data-en="Cases">Кейсы</strong></button>
     <button type="button" class="folder concepts" data-folder="concepts"><span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="previews/robotaxi.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/bosch.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/zoom.webp" decoding="async" alt="" draggable="false"></span><span class="folder-front"></span></span><strong data-en="Concepts">Концепты</strong></button>
     <button type="button" class="folder personal" data-folder="personal"><span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="previews/poster-1.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/weve.webp" decoding="async" alt="" draggable="false"></span><span class="folder-preview"><img src="previews/poster-2.webp" decoding="async" alt="" draggable="false"></span><span class="folder-front"></span></span><strong data-en="Personal">Для себя</strong></button>
+    <button type="button" class="folder design30-folder" data-folder="design30" aria-haspopup="dialog" aria-controls="design30-viewer">
+      <span class="folder-art" aria-hidden="true"><span class="folder-back"></span><span class="folder-preview"><img src="https://oxanibefzqwwsbywvxte.supabase.co/storage/v1/object/public/submissions/f9723906-f0e7-4bdb-9c29-4060322ab473/aa8d7260-b7b6-484d-99ac-2d6c49c5a6f6-feed-1600.avif" alt="" decoding="async" draggable="false"></span><span class="folder-front"></span></span>
+      <strong>Design30</strong>
+    </button>
     </div>
   </section>
   <section class="about-space" id="home-about" aria-label="Обо мне / About">
@@ -371,6 +377,17 @@
       <img src="personal/poster-3.webp" alt="Плакат № 3 / Poster 3" loading="lazy">
     </div>
   </template>
+  <dialog class="design30-viewer" id="design30-viewer" aria-labelledby="design30-title">
+    <div class="design30-content">
+      <form method="dialog"><button class="bubble" type="submit" data-en="← Back">← Назад</button></form>
+      <header class="design30-header">
+        <h2 id="design30-title" data-en="Apps · December 2026">Приложения · декабрь 2026</h2>
+        <a href="https://www.design30.club/ru/profile/vasilieva0081_gmail_com" target="_blank" rel="noopener" data-en="Design30 profile">Профиль на Design30</a>
+      </header>
+      <p class="design30-status" role="status"></p>
+      <div class="design30-grid"></div>
+    </div>
+  </dialog>
   <dialog class="concept-viewer" aria-label="Концепты / Concepts">
     <div class="concept-viewer-layout">
       <header class="concept-viewer-header viewer-controls" tabindex="-1" autofocus>

@@ -314,6 +314,10 @@ function backToSpace() {
 for (const button of folderButtons) {
   button.addEventListener('click', event => {
     if (event.detail && button.dataset.dragged === 'true') return;
+    if (button.dataset.folder === 'design30') {
+      document.querySelector('#design30-viewer').showModal();
+      return;
+    }
     openFolder(button);
   });
 
