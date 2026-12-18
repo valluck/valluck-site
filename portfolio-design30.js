@@ -12,7 +12,8 @@
   let activeWorkId;
   let galleryScroll = 0;
   const status = dialog.querySelector('.design30-status');
-  const folderPreview = document.querySelector('.design30-folder img');
+  const folderPreviews = [...document.querySelectorAll('.design30-folder .folder-preview')];
+  let latestWorks;
   const imageBase = `${backend}/storage/v1/object/public/submissions/${userId}/`;
   let currentSignature;
   let refreshing = false;
@@ -95,7 +96,6 @@
     activeWorkId = work.id;
     galleryScroll = dialog.scrollTop;
     projectTitle.textContent = work.title;
-    project.querySelector('.design30-project-day').textContent = dayLabel(work);
     project.querySelector('.design30-original').href = `https://www.design30.club/ru/work/${work.id}`;
     const paragraphs = work.brief ? work.brief.split(/\n\s*\n/).map(text => {
       const paragraph = document.createElement('p');
@@ -108,6 +108,7 @@
     gallery.hidden = true;
     project.hidden = false;
     dialog.setAttribute('aria-labelledby', 'design30-project-title');
+    dialog.removeAttribute('aria-label');
     dialog.scrollTop = 0;
     projectTitle.focus({ preventScroll: true });
   }
@@ -116,7 +117,8 @@
     projectMedia.replaceChildren();
     project.hidden = true;
     gallery.hidden = false;
-    dialog.setAttribute('aria-labelledby', 'design30-title');
+    dialog.removeAttribute('aria-labelledby');
+    dialog.setAttribute('aria-label', 'Design30');
     dialog.scrollTop = galleryScroll;
     grid.querySelector(`[data-work-id="${activeWorkId}"]`)?.focus({ preventScroll: true });
     activeWorkId = null;
@@ -133,15 +135,11 @@
       button.dataset.workId = work.id;
       button.addEventListener('click', () => openWork(work));
 
-      const day = document.createElement('small');
-      day.textContent = dayLabel(work);
-      const title = document.createElement('strong');
-      title.textContent = work.title;
-      button.append(makeMedia(work), day, title);
+      button.setAttribute('aria-label', [dayLabel(work), work.title].filter(Boolean).join(' · '));
+      button.append(makeMedia(work));
       return button;
     });
     grid.replaceChildren(...cards);
-    if (works.length) folderPreview.src = works[0].preview;
     currentSignature = signature;
   }
 
@@ -151,7 +149,13 @@
     if (!currentSignature) status.textContent = localize('Загружаю работы…', 'Loading work…');
     try {
       const works = await getWorks();
-      render(works);
+      latestWorks = works;
+      folderPreviews.forEach((card, index) => {
+        const work = works[index];
+        card.hidden = !work;
+        if (work) card.querySelector('img').src = work.preview;
+      });
+      if (dialog.open) render(works);
       status.textContent = works.length ? '' : localize('Работы пока не опубликованы.', 'No published work yet.');
     } catch {
       status.textContent = currentSignature
@@ -175,10 +179,12 @@
   dialog.addEventListener('toggle', () => {
     clearInterval(timer);
     if (dialog.open) {
+      if (latestWorks) render(latestWorks);
       refresh();
       timer = setInterval(refresh, 60000);
     }
   });
+  window.portfolioReady.then(refresh);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && dialog.open) refresh();
   });

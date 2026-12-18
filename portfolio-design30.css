@@ -23,16 +23,7 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
   margin-inline: auto;
   padding: clamp(20px, 5vw, 56px);
 }
-.design30-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-block: 36px 24px;
-}
-.design30-header h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 3rem); }
-.design30-header a, .design30-status { color: var(--muted); }
+.design30-status { color: var(--muted); }
 .design30-status:empty { display: none; }
 .design30-grid {
   display: grid;
@@ -55,8 +46,6 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
   border-radius: 20px;
   background: #ffffff0a;
 }
-.design30-work:hover strong, .design30-work:focus-visible strong { text-decoration: underline; }
-.design30-work small { color: var(--muted); }
 
 .design30-work {
   padding: 0;
@@ -73,9 +62,6 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
   border-radius: 20px;
   background: #ffffff0a;
 }
-.design30-project-header { margin-block: 36px 24px; }
-.design30-project-header h2 { margin: 0; font-size: clamp(1.7rem, 4vw, 3rem); }
-.design30-project-day { margin: 0 0 8px; color: var(--muted); }
 .design30-project-media :is(img, video) {
   display: block;
   max-width: 100%;
@@ -109,3 +95,20 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
 }
 .portfolio-intro-text::after { content: '▎'; }
 body:has(.portfolio-intro[open]) { overflow: hidden; }
+
+.design30-folder .folder-preview:nth-child(2) { --fan-x: -66%; --fan-angle: -19deg; }
+.design30-folder .folder-preview:nth-child(3) { --fan-x: -23%; --fan-angle: -7deg; }
+.design30-folder .folder-preview:nth-child(4) { --fan-x: 23%; --fan-angle: 7deg; }
+.design30-folder .folder-preview:nth-child(5) { --fan-x: 66%; --fan-angle: 19deg; }
+.design30-folder .folder-preview[hidden] { display: none; }
+.design30-content { padding-top: max(72px, calc(48px + env(safe-area-inset-top))); }
+.design30-content .space-bar { position: fixed; }
+.design30-work:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 20px; }
+.design30-project-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
