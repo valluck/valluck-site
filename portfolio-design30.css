@@ -98,16 +98,57 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
 .portfolio-intro-text::after { content: '▎'; }
 body:has(.portfolio-intro[open]) { overflow: hidden; }
 
-:is(.design30-folder, .folder.projects) .folder-preview {
-  inset: 30% 34% 12%;
+/* Restore the original metallic folder artwork, with identical geometry for all four.
+   The original full-size artwork is repeated on the front layer so the existing
+   project previews can animate in between without changing the folder silhouette. */
+.shelf .folder-grid > .folder {
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  --rest-x: 0px;
+  --rest-y: 0px;
+  --rest-angle: 4deg;
 }
-:is(.design30-folder, .folder.projects) .folder-preview:nth-child(2) { --fan-x: -70%; --fan-angle: -5deg; }
-:is(.design30-folder, .folder.projects) .folder-preview:nth-child(3) { --fan-x: 0%; --fan-angle: 0deg; }
-:is(.design30-folder, .folder.projects) .folder-preview:nth-child(4) { --fan-x: 70%; --fan-angle: 5deg; }
-:is(.design30-folder, .folder.projects):is(:hover, :focus-visible) .folder-preview {
-  transform: translate(var(--fan-x, 0%), -25%) rotate(var(--fan-angle, 0deg));
+.shelf .folder.projects { --metal-art: url("metal-folder-projects.webp"); }
+.shelf .folder.concepts { --metal-art: url("metal-folder-concepts.webp"); }
+.shelf .folder.personal { --metal-art: url("metal-folder-personal.webp"); }
+.shelf .design30-folder { --metal-art: url("metal-folder-about.webp"); }
+.shelf .folder .folder-art {
+  width: min(195px, 100%);
+  aspect-ratio: 10 / 7;
 }
-:is(.design30-folder, .folder.projects) .folder-front { top: 27%; }
+.shelf .folder :is(.folder-back, .folder-front) {
+  inset: 0;
+  border-radius: 0;
+  background: var(--metal-art) center / 100% 100% no-repeat;
+  box-shadow: none;
+}
+.shelf .folder .folder-back {
+  z-index: 1;
+  clip-path: none;
+}
+.shelf .folder .folder-front {
+  z-index: 3;
+  clip-path: inset(30% 0 0);
+}
+.shelf .folder .folder-front::before { content: none; }
+.shelf .folder .folder-preview {
+  z-index: 2;
+  inset: 35% 34% 10%;
+  --fan-x: 0%;
+  --fan-angle: 0deg;
+}
+.shelf .folder .folder-preview:nth-child(2) { --fan-x: -70%; --fan-angle: -5deg; }
+.shelf .folder .folder-preview:nth-child(3) { --fan-x: 0%; --fan-angle: 0deg; }
+.shelf .folder .folder-preview:nth-child(4) { --fan-x: 70%; --fan-angle: 5deg; }
+.shelf .folder:is(:hover, :focus-visible) .folder-preview {
+  transform: translate(var(--fan-x), -35%) rotate(var(--fan-angle));
+}
+.shelf .folder:is(:hover, :focus-visible) .folder-front {
+  clip-path: inset(36% 0 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shelf .folder .folder-front { transition: clip-path 280ms cubic-bezier(.2,.8,.3,1); }
+}
 .design30-folder .folder-preview[hidden] { display: none; }
 .design30-content { padding-top: max(72px, calc(48px + env(safe-area-inset-top))); }
 .design30-content .space-bar { position: fixed; }
@@ -129,3 +170,4 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
     box-shadow: 0 24px 55px #060606b0;
   }
 }
+
