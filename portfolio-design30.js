@@ -146,6 +146,7 @@
 
       button.setAttribute('aria-label', [dayLabel(work), work.title].filter(Boolean).join(' · '));
       button.append(makeMedia(work));
+      enablePointerTilt(button, button, .55);
       return button;
     });
     grid.replaceChildren(...cards);

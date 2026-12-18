@@ -324,7 +324,7 @@ for (const button of folderButtons) {
   makeMovable(button, button.querySelector('.folder-art'), shelf);
 }
 
-function makeMovable(button, art, area) {
+function enablePointerTilt(button, art, amplitude) {
   function resetTilt() {
     for (const property of ['--tilt-x', '--tilt-y', '--rock']) art.style.removeProperty(property);
   }
@@ -334,13 +334,16 @@ function makeMovable(button, art, area) {
     const box = button.getBoundingClientRect();
     const horizontal = (event.clientX - box.left) / box.width - .5;
     const vertical = (event.clientY - box.top) / box.height - .5;
-    const amplitude = art.classList.contains('about-story') ? .55 : 1;
     art.style.setProperty('--tilt-x', `${vertical * -19 * amplitude}deg`);
     art.style.setProperty('--tilt-y', `${horizontal * 23 * amplitude}deg`);
     art.style.setProperty('--rock', `${horizontal * 10 * amplitude}deg`);
   });
   button.addEventListener('pointerleave', resetTilt);
   button.addEventListener('pointerdown', resetTilt);
+}
+
+function makeMovable(button, art, area) {
+  enablePointerTilt(button, art, art.classList.contains('about-story') ? .55 : 1);
 
   let position = { x: 0, y: 0 };
   let gesture;

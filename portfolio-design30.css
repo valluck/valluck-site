@@ -122,9 +122,10 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .design30-work { transition: scale .25s ease, box-shadow .25s ease; }
+  .design30-work { transition: scale .25s ease, box-shadow .25s ease, transform .15s ease-out; }
   .design30-work:is(:hover, :focus-visible) {
     scale: 1.045;
+    transform: perspective(620px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) rotateZ(var(--rock, 0deg));
     box-shadow: 0 24px 55px #060606b0;
   }
 }
