@@ -71,9 +71,9 @@
 <link rel="stylesheet" href="portfolio-text-centered.css?v=resume-top">
 <link rel="stylesheet" href="portfolio-cases.css?v=alice-pasha-alignment">
 <link rel="stylesheet" href="portfolio-savings.css">
-<link rel="stylesheet" href="portfolio-design30.css">
+<link rel="stylesheet" href="portfolio-design30.css?v=work-view">
 <script src="portfolio-motion.js?v=design30" defer></script>
-<script src="portfolio-design30.js" defer></script>
+<script src="portfolio-design30.js?v=work-view" defer></script>
 <script src="portfolio-savings.js?v=wide-maps" defer></script>
 <script src="portfolio-comments.js" defer></script>
 <script src="portfolio-music.js" type="module"></script>
@@ -82,6 +82,9 @@
 <div class="site-loader" role="status" aria-label="Загрузка портфолио / Loading portfolio">
   <div class="site-loader-counter" aria-hidden="true"><span class="site-loader-count">00</span><small>%</small></div>
 </div>
+<dialog class="portfolio-intro" aria-label="Приветствие">
+  <p class="portfolio-intro-text" aria-label="Привет! Исследуй это портфолио, открывай папки и пробуй разные механики."></p>
+</dialog>
 <aside class="profile">
   <div class="profile-disclosure">
   <button type="button" class="photo-toggle" aria-controls="profile-card" aria-expanded="true" aria-label="Свернуть профиль / Collapse profile"></button>
@@ -378,7 +381,7 @@
     </div>
   </template>
   <dialog class="design30-viewer" id="design30-viewer" aria-labelledby="design30-title">
-    <div class="design30-content">
+    <div class="design30-content" data-design30-gallery>
       <form method="dialog"><button class="bubble" type="submit" data-en="← Back">← Назад</button></form>
       <header class="design30-header">
         <h2 id="design30-title" data-en="Apps · December 2026">Приложения · декабрь 2026</h2>
@@ -387,6 +390,19 @@
       <p class="design30-status" role="status"></p>
       <div class="design30-grid"></div>
     </div>
+    <article class="design30-content design30-project" hidden>
+      <button class="bubble design30-return" type="button" data-en="← Back to Design30">← К работам Design30</button>
+      <header class="design30-project-header">
+        <p class="design30-project-day"></p>
+        <h2 id="design30-project-title" tabindex="-1"></h2>
+      </header>
+      <div class="design30-project-media"></div>
+      <section class="design30-brief" hidden>
+        <h3 data-en="The brief">Задание дня</h3>
+        <div class="design30-brief-text"></div>
+      </section>
+      <a class="bubble design30-original" target="_blank" rel="noopener" data-en="Open on Design30">Открыть на Design30</a>
+    </article>
   </dialog>
   <dialog class="concept-viewer" aria-label="Концепты / Concepts">
     <div class="concept-viewer-layout">

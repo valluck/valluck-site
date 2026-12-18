@@ -4,6 +4,13 @@
   const challengeId = '6dc908c3-f703-4678-a31b-36ef725300a5';
   const dialog = document.querySelector('#design30-viewer');
   const grid = dialog.querySelector('.design30-grid');
+  const gallery = dialog.querySelector('[data-design30-gallery]');
+  const project = dialog.querySelector('.design30-project');
+  const projectTitle = project.querySelector('h2');
+  const projectMedia = project.querySelector('.design30-project-media');
+  const brief = project.querySelector('.design30-brief');
+  let activeWorkId;
+  let galleryScroll = 0;
   const status = dialog.querySelector('.design30-status');
   const folderPreview = document.querySelector('.design30-folder img');
   const imageBase = `${backend}/storage/v1/object/public/submissions/${userId}/`;
@@ -52,9 +59,67 @@
         day: Number(work.challenge_day_label?.match(/\d+/)?.[0]),
         title: work.challenge_prompt?.match(/^\*\*(.+?)\*\*/)?.[1] || work.title,
         preview: work.preview_image_url || work.image_url,
+        media: work.image_url?.startsWith(imageBase) ? work.image_url : null,
+        brief: work.challenge_prompt?.trim().replace(/^\*\*[^\n]+?\*\*\s*/, '') || '',
       }))
       .filter(work => /^[0-9a-f-]{36}$/.test(work.id) && work.preview?.startsWith(imageBase))
       .sort((first, second) => (second.day || 0) - (first.day || 0));
+  }
+
+  function dayLabel(work) {
+    return work.day ? localize(`День ${work.day}`, `Day ${work.day}`) : '';
+  }
+
+  function makeMedia(work, fullSize = false) {
+    const source = work.media || work.preview;
+    if (/\.(mp4|webm|mov)(?:[?#]|$)/i.test(source)) {
+      const video = document.createElement('video');
+      video.poster = work.preview === source ? '' : work.preview;
+      video.muted = true;
+      video.loop = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.controls = fullSize;
+      video.src = source;
+      return video;
+    }
+    const image = document.createElement('img');
+    image.src = fullSize || /\.gif(?:[?#]|$)/i.test(source) ? source : work.preview;
+    image.alt = fullSize ? work.title : '';
+    image.loading = fullSize || /\.gif(?:[?#]|$)/i.test(source) ? 'eager' : 'lazy';
+    return image;
+  }
+
+  function openWork(work) {
+    activeWorkId = work.id;
+    galleryScroll = dialog.scrollTop;
+    projectTitle.textContent = work.title;
+    project.querySelector('.design30-project-day').textContent = dayLabel(work);
+    project.querySelector('.design30-original').href = `https://www.design30.club/ru/work/${work.id}`;
+    const paragraphs = work.brief ? work.brief.split(/\n\s*\n/).map(text => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text.replace(/\*\*/g, '');
+      return paragraph;
+    }) : [];
+    brief.hidden = !paragraphs.length;
+    brief.querySelector('.design30-brief-text').replaceChildren(...paragraphs);
+    projectMedia.replaceChildren(makeMedia(work, true));
+    gallery.hidden = true;
+    project.hidden = false;
+    dialog.setAttribute('aria-labelledby', 'design30-project-title');
+    dialog.scrollTop = 0;
+    projectTitle.focus({ preventScroll: true });
+  }
+
+  function closeWork() {
+    projectMedia.replaceChildren();
+    project.hidden = true;
+    gallery.hidden = false;
+    dialog.setAttribute('aria-labelledby', 'design30-title');
+    dialog.scrollTop = galleryScroll;
+    grid.querySelector(`[data-work-id="${activeWorkId}"]`)?.focus({ preventScroll: true });
+    activeWorkId = null;
   }
 
   function render(works) {
@@ -62,22 +127,18 @@
     if (signature === currentSignature) return;
 
     const cards = works.map(work => {
-      const link = document.createElement('a');
-      link.className = 'design30-work';
-      link.href = `https://www.design30.club/ru/work/${work.id}`;
-      link.target = '_blank';
-      link.rel = 'noopener';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'design30-work';
+      button.dataset.workId = work.id;
+      button.addEventListener('click', () => openWork(work));
 
-      const preview = document.createElement('img');
-      preview.src = work.preview;
-      preview.alt = '';
-      preview.loading = 'lazy';
       const day = document.createElement('small');
-      if (work.day) day.textContent = localize(`День ${work.day}`, `Day ${work.day}`);
+      day.textContent = dayLabel(work);
       const title = document.createElement('strong');
       title.textContent = work.title;
-      link.append(preview, day, title);
-      return link;
+      button.append(makeMedia(work), day, title);
+      return button;
     });
     grid.replaceChildren(...cards);
     if (works.length) folderPreview.src = works[0].preview;
@@ -101,6 +162,16 @@
     }
   }
 
+  project.querySelector('.design30-return').addEventListener('click', closeWork);
+  dialog.addEventListener('cancel', event => {
+    if (!activeWorkId) return;
+    event.preventDefault();
+    closeWork();
+  });
+  dialog.addEventListener('close', () => {
+    if (activeWorkId) closeWork();
+  });
+
   dialog.addEventListener('toggle', () => {
     clearInterval(timer);
     if (dialog.open) {
@@ -112,3 +183,24 @@
     if (!document.hidden && dialog.open) refresh();
   });
 })();
+
+window.portfolioReady.then(() => {
+  const intro = document.querySelector('.portfolio-intro');
+  const text = intro.querySelector('.portfolio-intro-text');
+  const letters = Array.from(text.getAttribute('aria-label'));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let timer;
+
+  function type(position) {
+    if (!intro.open) return;
+    text.textContent = letters.slice(0, position).join('');
+    timer = position < letters.length
+      ? setTimeout(() => type(position + 1), 32)
+      : setTimeout(() => intro.close(), 1800);
+  }
+
+  intro.addEventListener('click', () => intro.close());
+  intro.addEventListener('close', () => clearTimeout(timer), { once: true });
+  intro.showModal();
+  type(reducedMotion ? letters.length : 0);
+});
