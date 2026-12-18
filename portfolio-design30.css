@@ -112,3 +112,11 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .design30-work :is(img, video) { transition: scale .25s ease, box-shadow .25s ease; }
+  .design30-work:is(:hover, :focus-visible) :is(img, video) {
+    scale: 1.045;
+    box-shadow: 0 24px 55px #060606b0;
+  }
+}
