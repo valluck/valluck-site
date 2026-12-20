@@ -9,7 +9,7 @@
   const project = dialog.querySelector('.design30-project');
   const projectTitle = project.querySelector('h2');
   const projectMedia = project.querySelector('.design30-project-media');
-  const brief = project.querySelector('.design30-brief');
+  const brief = project.querySelector('.design30-brief-text');
   let activeWorkId;
   let galleryScroll = 0;
   const status = dialog.querySelector('.design30-status');
@@ -106,7 +106,7 @@
       return paragraph;
     }) : [];
     brief.hidden = !paragraphs.length;
-    brief.querySelector('.design30-brief-text').replaceChildren(...paragraphs);
+    brief.replaceChildren(...paragraphs);
     projectMedia.replaceChildren(makeMedia(work, true));
     gallery.hidden = true;
     project.hidden = false;
