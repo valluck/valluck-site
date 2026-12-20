@@ -206,9 +206,10 @@
   });
   project.querySelector('.design30-return').addEventListener('click', closeWork);
   dialog.addEventListener('click', event => {
-    if (!activeWorkId || event.defaultPrevented || !(event.target instanceof Element)) return;
+    if (!dialog.open || event.defaultPrevented || !(event.target instanceof Element)) return;
     if (event.target.closest('button, a, img, video, .design30-brief, input, select, textarea')) return;
-    closeWork();
+    if (activeWorkId) closeWork();
+    else if (!event.target.closest('.design30-sidebar, .design30-status, form')) dialog.close();
   });
   project.querySelector('.design30-prev').addEventListener('click', () => stepWork(-1));
   project.querySelector('.design30-next').addEventListener('click', () => stepWork(1));
