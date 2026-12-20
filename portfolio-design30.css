@@ -244,3 +244,17 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .design30-challenge { transition: none; }
 }
+
+/* The shared viewer controls are fixed; keep them clear of Design30's home button. */
+.design30-main .design30-project .viewer-controls {
+  left: auto;
+  right: max(14px, env(safe-area-inset-right));
+  width: auto;
+  margin: 0;
+  justify-content: flex-end;
+}
+.design30-main .design30-project .design30-return {
+  position: static;
+  margin-right: 8px;
+}
+.design30-sidebar { scrollbar-color: color-mix(in srgb, currentColor 25%, transparent) transparent; }
