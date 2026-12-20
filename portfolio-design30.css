@@ -107,7 +107,7 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
 }
 .shelf .folder .folder-art {
   width: min(195px, 100%);
-  aspect-ratio: 10 / 7;
+  aspect-ratio: 5 / 4;
 }
 .shelf .folder .folder-back {
   z-index: 1;
