@@ -165,7 +165,7 @@ function translateSpace() {
   }
 }
 
-function openFolder(button) {
+function openFolder(button, animate = true) {
   const origin = button.querySelector('.folder-art').getBoundingClientRect();
   folder = button;
   const id = button.dataset.folder;
@@ -285,7 +285,7 @@ function openFolder(button) {
       }
     });
     world.append(tile);
-    if (reducedMotion.matches) return;
+    if (!animate || reducedMotion.matches) return;
     const end = project(layout);
     const dx = origin.left + origin.width / 2 - view.left - end.left;
     const dy = origin.top + origin.height / 2 - view.top - end.top;
@@ -1466,3 +1466,78 @@ function setupPortfolioCursor() {
 }
 
 setupPortfolioCursor();
+
+
+// Keep navigation scoped to this tab, and restore only on an explicit refresh.
+const design30Viewer = document.querySelector('#design30-viewer');
+function capturePortfolioView() {
+  const view = { version: 1, section: 'home', home: homeSpace.dataset.activeView || 'projects' };
+  if (design30Viewer.open) {
+    view.section = 'design30';
+    view.work = design30Viewer.dataset.workId || design30Viewer.dataset.restoreWork || null;
+    view.scroll = design30Viewer.scrollTop;
+  } else if (conceptViewer.open && folder) {
+    view.section = folder.dataset.folder;
+    view.media = conceptFiles?.[conceptIndex]?.dataset.media;
+    view.scroll = conceptViewer.scrollTop;
+  } else if (resumeViewer.open) {
+    view.home = 'about';
+    view.section = 'resume';
+  } else if (!reading.hidden && caseIndex >= 0) {
+    view.section = 'projects';
+    view.case = casePanels[caseIndex].id;
+    view.scroll = window.scrollY;
+  } else if (!space.hidden && folder) {
+    view.section = folder.dataset.folder;
+    view.camera = { x, y, travel, scale: folderScale };
+  } else if (activeAboutTrigger) {
+    view.about = activeAboutTrigger.getAttribute('aria-controls');
+  }
+  try { sessionStorage.setItem('portfolio-view-v1', JSON.stringify(view)); } catch {}
+}
+window.addEventListener('pagehide', capturePortfolioView);
+
+function restorePortfolioView() {
+  const view = window.portfolioRestoreState;
+  if (!view) return;
+  if (view.section === 'design30') {
+    if (typeof view.work === 'string') design30Viewer.dataset.restoreWork = view.work;
+    design30Viewer.dataset.restoreScroll = String(Number(view.scroll) || 0);
+    design30Viewer.showModal();
+    return;
+  }
+  if (['projects', 'concepts', 'personal'].includes(view.section)) {
+    const button = folderButtons.find(button => button.dataset.folder === view.section);
+    if (!button) return;
+    openFolder(button, false);
+    if (view.section === 'projects' && view.case) {
+      const index = casePanels.findIndex(panel => panel.id === view.case);
+      if (index >= 0 && world.children[index]) {
+        const panel = casePanels[index];
+        openFragment(world.children[index], panel, panel.querySelector('h2'));
+        requestAnimationFrame(() => window.scrollTo(0, Number(view.scroll) || 0));
+      }
+    } else if (view.media && conceptFiles) {
+      const index = conceptFiles.findIndex(file => file.dataset.media === view.media);
+      if (index >= 0) {
+        conceptTrigger = world.children[index];
+        conceptViewer.showModal();
+        showConcept(index);
+        requestAnimationFrame(() => { conceptViewer.scrollTop = Number(view.scroll) || 0; });
+      }
+    } else if (view.camera && [view.camera.x, view.camera.y, view.camera.travel, view.camera.scale].every(Number.isFinite)) {
+      ({ x, y, travel } = view.camera);
+      folderScale = view.camera.scale;
+      render();
+    }
+    return;
+  }
+  showHome(view.home === 'about' ? 'about' : 'projects');
+  if (view.section === 'resume') {
+    resumeViewer.showModal();
+    positionResumeAtTop();
+  } else if (view.about && view.home === 'about') {
+    [...aboutTriggers].find(trigger => trigger.getAttribute('aria-controls') === view.about)?.click();
+  }
+}
+document.addEventListener('DOMContentLoaded', restorePortfolioView, { once: true });

@@ -88,6 +88,18 @@
 <script>
   (() => {
     const root = document.documentElement;
+    // A refresh restores the view from this tab, not the welcome screen.
+    try {
+      if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+        const saved = JSON.parse(sessionStorage.getItem('portfolio-view-v1') || 'null');
+        if (saved && saved.version === 1) {
+          window.portfolioRestoreState = saved;
+          history.scrollRestoration = 'manual';
+          window.portfolioReady = Promise.resolve();
+          return;
+        }
+      }
+    } catch {}
     root.classList.add('is-loading');
     window.portfolioReady = new Promise(resolve => {
       const finish = () => {
@@ -119,8 +131,8 @@
 <link rel="stylesheet" href="portfolio-cases.css?v=alice-pasha-alignment">
 <link rel="stylesheet" href="portfolio-savings.css">
 <link rel="stylesheet" href="portfolio-design30.css?v=concept-viewer-controls">
-<script src="portfolio-motion.js?v=top-layer-close-cursor" defer></script>
-<script src="portfolio-design30.js?v=concept-description" defer></script>
+<script src="portfolio-motion.js?v=restore-section" defer></script>
+<script src="portfolio-design30.js?v=restore-section" defer></script>
 <script src="portfolio-savings.js?v=wide-maps" defer></script>
 <script src="portfolio-comments.js" defer></script>
 <script src="portfolio-music.js" type="module"></script>

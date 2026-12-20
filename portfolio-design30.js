@@ -95,6 +95,7 @@
   function openWork(work) {
     if (!activeWorkId) galleryScroll = dialog.scrollTop;
     activeWorkId = work.id;
+    dialog.dataset.workId = work.id;
     projectTitle.textContent = work.title;
     project.querySelectorAll('.design30-prev, .design30-next').forEach(button => {
       button.disabled = latestWorks.length < 2;
@@ -132,6 +133,7 @@
     dialog.scrollTop = galleryScroll;
     grid.querySelector(`[data-work-id="${activeWorkId}"]`)?.focus({ preventScroll: true });
     activeWorkId = null;
+    delete dialog.dataset.workId;
   }
 
   function render(works) {
@@ -155,6 +157,23 @@
     currentSignature = signature;
   }
 
+  function restoreSavedWork(works) {
+    const id = dialog.dataset.restoreWork;
+    const savedScroll = dialog.dataset.restoreScroll;
+    if (id === undefined && savedScroll === undefined) return;
+    delete dialog.dataset.restoreWork;
+    delete dialog.dataset.restoreScroll;
+    const work = works.find(work => work.id === id);
+    if (work) openWork(work);
+    const scroll = Number(savedScroll) || 0;
+    if (scroll > 0) {
+      const restoreScroll = () => {
+        if (dialog.open && (!work || activeWorkId === work.id)) dialog.scrollTop = scroll;
+      };
+      requestAnimationFrame(restoreScroll);
+    }
+  }
+
   async function refresh() {
     if (refreshing) return;
     refreshing = true;
@@ -167,7 +186,10 @@
         card.hidden = !work;
         if (work) card.querySelector('img').src = work.preview;
       });
-      if (dialog.open) render(works);
+      if (dialog.open) {
+        render(works);
+        restoreSavedWork(works);
+      }
       status.textContent = works.length ? '' : localize('Работы пока не опубликованы.', 'No published work yet.');
     } catch {
       status.textContent = currentSignature
@@ -196,13 +218,18 @@
     closeWork();
   });
   dialog.addEventListener('close', () => {
+    delete dialog.dataset.restoreWork;
+    delete dialog.dataset.restoreScroll;
     if (activeWorkId) closeWork();
   });
 
   dialog.addEventListener('toggle', () => {
     clearInterval(timer);
     if (dialog.open) {
-      if (latestWorks) render(latestWorks);
+      if (latestWorks) {
+        render(latestWorks);
+        restoreSavedWork(latestWorks);
+      }
       refresh();
       timer = setInterval(refresh, 60000);
     }
@@ -214,6 +241,7 @@
 })();
 
 window.portfolioReady.then(() => {
+  if (window.portfolioRestoreState) return;
   const intro = document.querySelector('.portfolio-intro');
   const text = intro.querySelector('.portfolio-intro-text');
   const letters = Array.from(text.getAttribute('aria-label'));
