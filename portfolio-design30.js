@@ -205,12 +205,19 @@
     else dialog.scrollTop = 0;
   });
   project.querySelector('.design30-return').addEventListener('click', closeWork);
+  // Handle the backdrop before other bubbling handlers; only actual content is protected.
   dialog.addEventListener('click', event => {
-    if (!dialog.open || event.defaultPrevented || !(event.target instanceof Element)) return;
-    if (event.target.closest('button, a, img, video, .design30-brief, input, select, textarea')) return;
-    if (activeWorkId) closeWork();
-    else if (!event.target.closest('.design30-sidebar, .design30-status, form')) dialog.close();
-  });
+    if (!dialog.open || !(event.target instanceof Element)) return;
+    if (event.composedPath().some(node => node instanceof Element &&
+        node.matches('button, a, img, video, input, select, textarea, .design30-brief'))) return;
+    if (activeWorkId) {
+      event.stopPropagation();
+      closeWork();
+    } else if (!event.target.closest('.design30-challenge')) {
+      event.stopPropagation();
+      dialog.close();
+    }
+  }, true);
   project.querySelector('.design30-prev').addEventListener('click', () => stepWork(-1));
   project.querySelector('.design30-next').addEventListener('click', () => stepWork(1));
   project.addEventListener('keydown', event => {
