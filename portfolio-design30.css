@@ -103,7 +103,7 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
   grid-template-columns: minmax(0, 1fr);
   --rest-x: 0px;
   --rest-y: 0px;
-  --rest-angle: 4deg;
+  --rest-angle: 0deg;
 }
 .shelf .folder .folder-art {
   width: min(195px, 100%);
@@ -111,14 +111,35 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
 }
 .shelf .folder .folder-back {
   z-index: 1;
-  background: linear-gradient(160deg, #bce7ff 4%, #79b9ea 39%, #2c72ac 100%);
+  inset: 0 0 2%;
+  border-radius: 7% / 10%;
+  background: linear-gradient(180deg, #71c5f7 0%, #329edf 18%, #2589cf 48%, #1975b6 100%);
+  clip-path: polygon(0 10%, 3% 3%, 7% 0, 29% 0, 34% 4%, 39% 11%, 94% 11%, 98% 14%, 100% 20%, 100% 100%, 0 100%);
+  clip-path: shape(
+    from 0 10%,
+    curve to 7% 0 with 0 4% / 3% 0,
+    line to 29% 0,
+    curve to 35% 5% with 32% 0 / 33% 2%,
+    curve to 40% 11% with 37% 9% / 38% 11%,
+    line to 93% 11%,
+    curve to 100% 21% with 97% 11% / 100% 15%,
+    line to 100% 90%,
+    curve to 93% 100% with 100% 96% / 97% 100%,
+    line to 7% 100%,
+    curve to 0 90% with 3% 100% / 0 96%,
+    close
+  );
 }
 .shelf .folder .folder-front {
   z-index: 3;
-  inset: 28% 0 0;
-  border-radius: 7% / 12%;
-  background: linear-gradient(155deg, #b1ddfa 0%, #82c1ef 35%, #5a9bd2 100%);
-  box-shadow: inset 0 1px 1px #effaffb3, inset 0 -1px 1px #255a8f55, 0 -2px 6px #19364940;
+  inset: 17% 0 0;
+  border-radius: 6% / 9%;
+  background: linear-gradient(180deg, #bceaff 0%, #79caf5 8%, #55b8ee 37%, #42a8e3 100%);
+  box-shadow: inset 0 2px 2px #e8faffb8, inset 0 -1px 2px #2579b555, 0 -2px 5px #0e4b7f38;
+}
+.shelf .folder .folder-front::before {
+  inset: 1px 6% auto;
+  background: linear-gradient(90deg, transparent, #e5faffaa 15%, #e5faffaa 85%, transparent);
 }
 .shelf .folder .folder-preview {
   z-index: 2;
@@ -130,7 +151,7 @@ body:has(.portfolio-intro[open]) { overflow: hidden; }
 .shelf .folder .folder-preview:nth-child(3) { --fan-x: 0%; --fan-angle: 0deg; }
 .shelf .folder .folder-preview:nth-child(4) { --fan-x: 70%; --fan-angle: 5deg; }
 .shelf .folder:is(:hover, :focus-visible) .folder-preview {
-  transform: translate(var(--fan-x), -35%) rotate(var(--fan-angle));
+  transform: translate(var(--fan-x), -57%) rotate(var(--fan-angle));
 }
 .design30-folder .folder-preview[hidden] { display: none; }
 .design30-content { padding-top: max(72px, calc(48px + env(safe-area-inset-top))); }

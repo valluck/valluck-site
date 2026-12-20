@@ -54,6 +54,33 @@
   }
   .portfolio-cursor:not([hidden]) { display: block; }
   .portfolio-cursor-large { scale: 2.65; }
+  .portfolio-cursor[popover] {
+    inset: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+  .portfolio-cursor::backdrop { background: transparent; pointer-events: none; }
+  .portfolio-cursor-close {
+    width: 24px;
+    height: 24px;
+    scale: 1;
+    background: transparent;
+  }
+  .portfolio-cursor-close::before, .portfolio-cursor-close::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 17px;
+    height: 2px;
+    border-radius: 1px;
+    background: #fff;
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+  .portfolio-cursor-close::after { rotate: -45deg; }
   @media (prefers-reduced-motion: no-preference) {
     .portfolio-cursor { transition: scale .16s ease-out; }
   }
@@ -91,8 +118,8 @@
 <link rel="stylesheet" href="portfolio-text-centered.css?v=contrast-cursor">
 <link rel="stylesheet" href="portfolio-cases.css?v=alice-pasha-alignment">
 <link rel="stylesheet" href="portfolio-savings.css">
-<link rel="stylesheet" href="portfolio-design30.css?v=apple-folders">
-<script src="portfolio-motion.js?v=contrast-cursor" defer></script>
+<link rel="stylesheet" href="portfolio-design30.css?v=blue-folder-refine">
+<script src="portfolio-motion.js?v=top-layer-close-cursor" defer></script>
 <script src="portfolio-design30.js?v=pointer-tilt" defer></script>
 <script src="portfolio-savings.js?v=wide-maps" defer></script>
 <script src="portfolio-comments.js" defer></script>

@@ -1403,39 +1403,64 @@ function setupPortfolioCursor() {
   const cursor = document.createElement('span');
   cursor.className = 'portfolio-cursor';
   cursor.setAttribute('aria-hidden', 'true');
+  cursor.hidden = true;
+  document.body.append(cursor);
   const root = document.documentElement;
   const interactive = 'a[href], button:not(:disabled), summary, label, [role="button"], [data-panning]';
   const native = 'textarea, select, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]), [contenteditable]:not([contenteditable="false"]), video[controls], iframe';
+  const topLayer = 'dialog:modal, [popover]:popover-open:not(.portfolio-cursor)';
+
+  function syncCloseMode() {
+    cursor.classList.toggle('portfolio-cursor-close', root.classList.contains('about-details-open'));
+  }
+
+  function raiseCursor(reorder = false) {
+    if (cursor.hidden) return;
+    if (document.querySelector(topLayer) && typeof cursor.showPopover === 'function') {
+      cursor.setAttribute('popover', 'manual');
+      if (reorder && cursor.matches(':popover-open')) cursor.hidePopover();
+      if (!cursor.matches(':popover-open')) cursor.showPopover();
+    } else {
+      if (cursor.matches(':popover-open')) cursor.hidePopover();
+      cursor.removeAttribute('popover');
+    }
+  }
 
   function hide() {
     root.classList.remove('portfolio-cursor-active');
+    if (cursor.matches(':popover-open')) cursor.hidePopover();
+    cursor.removeAttribute('popover');
     cursor.hidden = true;
   }
 
   document.addEventListener('pointermove', event => {
     const target = event.target;
-    if (!finePointer.matches || event.pointerType !== 'mouse' || !(target instanceof Element) || target.closest(native)) {
+    if (!finePointer.matches || event.pointerType !== 'mouse' || !(target instanceof Element) ||
+        (target.closest(native) && !root.classList.contains('about-details-open'))) {
       hide();
       return;
     }
 
-    const layer = target.closest('dialog[open], [popover]:popover-open') || document.body;
-    if (cursor.parentElement !== layer) layer.append(cursor);
     cursor.style.left = `${event.clientX}px`;
     cursor.style.top = `${event.clientY}px`;
     cursor.classList.toggle('portfolio-cursor-large', Boolean(target.closest(interactive)));
+    syncCloseMode();
     cursor.hidden = false;
+    raiseCursor();
     root.classList.add('portfolio-cursor-active');
   }, { passive: true });
 
   document.addEventListener('pointerout', event => {
-    if (!event.relatedTarget || event.relatedTarget instanceof Element && event.relatedTarget.closest(native)) hide();
+    if (!event.relatedTarget || event.relatedTarget instanceof Element && event.relatedTarget.closest(native)
+        && !root.classList.contains('about-details-open')) hide();
   });
   document.addEventListener('pointercancel', hide);
-  document.addEventListener('close', hide, true);
   document.addEventListener('toggle', event => {
-    if (cursor.parentElement === event.target && event.newState === 'closed') hide();
+    if (event.target !== cursor && event.target instanceof Element &&
+        event.target.matches('dialog, [popover]')) raiseCursor(true);
   }, true);
+  document.addEventListener('close', () => raiseCursor(true), true);
+  new MutationObserver(syncCloseMode).observe(root, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('blur', hide);
   finePointer.addEventListener('change', hide);
 }
