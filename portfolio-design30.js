@@ -260,8 +260,12 @@ window.portfolioReady.then(() => {
   const letters = Array.from(text.getAttribute('aria-label'));
   const spacer = intro.querySelector('.intro-copy-spacer');
   const carriage = intro.querySelector('.tw-carriage');
-  const paper = intro.querySelector('.tw-paper-ink');
-  const keys = [...intro.querySelectorAll('.tw-row i'), intro.querySelector('.tw-space')];
+  const keys = [...intro.querySelectorAll('.tw-key')];
+  const keyFor = new Map();
+  for (const key of keys) {
+    for (const letter of Array.from(key.dataset.letters || '')) keyFor.set(letter.toUpperCase(), key);
+  }
+  const keyAnimations = new Map();
   const striker = intro.querySelector('.tw-striker');
   if (spacer) spacer.textContent = letters.join('') + '▎';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -271,16 +275,26 @@ window.portfolioReady.then(() => {
     if (!intro.open) return;
     const typed = letters.slice(0, position).join('');
     text.textContent = typed;
-    if (paper) paper.textContent = typed;
     if (!reducedMotion && carriage && position > 0) {
+      const letter = letters[position - 1];
       const currentLine = typed.split('\n').at(-1);
-      const column = Array.from(currentLine).length % 31;
-      carriage.style.transform = 'translateX(' + (13 - column * 0.9) + '%)';
-      if (position % 3 === 0 && keys.length) {
-        const letter = letters[position - 1];
-        const key = letter === ' ' ? keys.at(-1) : keys[(letter.codePointAt(0) + position) % (keys.length - 1)];
-        key?.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 96, easing: 'linear' });
-        striker?.animate([{transform:'rotate(0deg)'},{transform:'rotate(-28deg)'},{transform:'rotate(0deg)'}], {duration:96,easing:'linear'});
+      const column = Array.from(currentLine).length % 58;
+      carriage.style.transform = 'translateX(' + (1.7 - column * 0.059) + '%)';
+      const key = keyFor.get(letter.toUpperCase()) || (letter === '\n' ? null : keyFor.get(' '));
+      if (key) {
+        keyAnimations.get(key)?.cancel();
+        const depth = matchMedia('(max-width: 620px), (max-height: 700px)').matches ? 8 : 12;
+        keyAnimations.set(key, key.animate([
+          { transform: 'translateZ(' + depth + 'px)' },
+          { transform: 'translateZ(0px)', offset: .24 },
+          { transform: 'translateZ(' + depth + 'px)' }
+        ], { duration: 120, easing: 'linear' }));
+      }
+      if (letter !== ' ' && letter !== '\n') {
+        keyAnimations.get(striker)?.cancel();
+        if (striker) keyAnimations.set(striker, striker.animate([
+          {transform:'rotateX(-15deg)'},{transform:'rotateX(-76deg)',offset:.28},{transform:'rotateX(-15deg)'}
+        ], {duration:100,easing:'linear'}));
       }
     }
     timer = position < letters.length
@@ -289,7 +303,11 @@ window.portfolioReady.then(() => {
   }
 
   intro.addEventListener('click', () => intro.close());
-  intro.addEventListener('close', () => clearTimeout(timer), { once: true });
+  intro.addEventListener('close', () => {
+    clearTimeout(timer);
+    keyAnimations.forEach(animation => animation.cancel());
+    keyAnimations.clear();
+  }, { once: true });
   intro.showModal();
   type(reducedMotion ? letters.length : 0);
 });
