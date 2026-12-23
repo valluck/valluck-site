@@ -89,7 +89,7 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
   padding: 0;
   border: 0;
   background: #161616;
-  color: #24221f;
+  color: #f4f4f4;
   overflow: hidden;
 }
 .portfolio-intro[open] { display: block; }
@@ -105,15 +105,12 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
 .intro-copy {
   position: relative;
   display: grid;
-  align-content: center;
+  align-content: safe center;
   justify-items: center;
   padding: 4vh clamp(24px, 8vw, 120px) 2vh;
   overflow: auto;
   white-space: pre-line;
-  background:
-    repeating-linear-gradient(0deg,#29251c03 0 1px,transparent 1px 5px),
-    radial-gradient(ellipse at 48% 24%, #f9f8f3 0%, #efeee8 72%, #deddd5 100%);
-  box-shadow: inset 0 -12px 24px #2b261b19;
+  background: #111;
 }
 .intro-copy-spacer,.portfolio-intro-text {
   grid-area: 1 / 1;
