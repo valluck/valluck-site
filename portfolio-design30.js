@@ -266,7 +266,7 @@ window.portfolioReady.then(() => {
     text.textContent = letters.slice(0, position).join('');
     timer = position < letters.length
       ? setTimeout(() => type(position + 1), 32)
-      : setTimeout(() => intro.close(), 1800);
+      : setTimeout(() => intro.close(), 10000);
   }
 
   intro.addEventListener('click', () => intro.close());
