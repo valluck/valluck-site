@@ -258,12 +258,31 @@ window.portfolioReady.then(() => {
   const intro = document.querySelector('.portfolio-intro');
   const text = intro.querySelector('.portfolio-intro-text');
   const letters = Array.from(text.getAttribute('aria-label'));
+  const spacer = intro.querySelector('.intro-copy-spacer');
+  const carriage = intro.querySelector('.tw-carriage');
+  const paper = intro.querySelector('.tw-paper-ink');
+  const keys = [...intro.querySelectorAll('.tw-row i'), intro.querySelector('.tw-space')];
+  const striker = intro.querySelector('.tw-striker');
+  if (spacer) spacer.textContent = letters.join('') + '▎';
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timer;
 
   function type(position) {
     if (!intro.open) return;
-    text.textContent = letters.slice(0, position).join('');
+    const typed = letters.slice(0, position).join('');
+    text.textContent = typed;
+    if (paper) paper.textContent = typed;
+    if (!reducedMotion && carriage && position > 0) {
+      const currentLine = typed.split('\n').at(-1);
+      const column = Array.from(currentLine).length % 31;
+      carriage.style.transform = 'translateX(' + (13 - column * 0.9) + '%)';
+      if (position % 3 === 0 && keys.length) {
+        const letter = letters[position - 1];
+        const key = letter === ' ' ? keys.at(-1) : keys[(letter.codePointAt(0) + position) % (keys.length - 1)];
+        key?.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(2px)' }, { transform: 'translateY(0)' }], { duration: 96, easing: 'linear' });
+        striker?.animate([{transform:'rotate(0deg)'},{transform:'rotate(-28deg)'},{transform:'rotate(0deg)'}], {duration:96,easing:'linear'});
+      }
+    }
     timer = position < letters.length
       ? setTimeout(() => type(position + 1), 32)
       : setTimeout(() => intro.close(), 10000);
