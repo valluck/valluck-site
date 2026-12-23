@@ -263,13 +263,23 @@ window.portfolioReady.then(() => {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timer;
 
+  function finishIntro() {
+    if (!intro.open) return;
+    if (reducedMotion) {
+      intro.close();
+      return;
+    }
+    intro.classList.add('is-leaving');
+    timer = setTimeout(() => intro.close(), 280);
+  }
+
   function type(position) {
     if (!intro.open) return;
     text.textContent = letters.slice(0, position).join('');
     if (position === letters.length) text.classList.add('is-complete');
     timer = position < letters.length
       ? setTimeout(() => type(position + 1), 32)
-      : setTimeout(() => intro.close(), 10000);
+      : setTimeout(finishIntro, reducedMotion ? 10000 : 800);
   }
 
   intro.addEventListener('click', () => intro.close());

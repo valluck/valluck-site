@@ -93,6 +93,11 @@ body:has(.design30-viewer[open]) { overflow: hidden; }
   overflow: auto;
 }
 .portfolio-intro[open] { display: grid; place-items: safe center; }
+.portfolio-intro::backdrop { background: transparent; }
+.portfolio-intro.is-leaving {
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.23, 1, 0.32, 1);
+}
 .intro-scene {
   width: min(100%, 46ch);
   font: 400 clamp(16px, 2.4vw, 25px)/1.45 ui-monospace, monospace;
