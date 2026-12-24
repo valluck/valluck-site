@@ -77,8 +77,9 @@ function project(layout) {
 }
 
 function render() {
-  const gridDepth = Math.max(0, Math.min(1, travel * fitScale() / focalLength));
-  camera.style.setProperty('--folder-grid-opacity', String(.07 + gridDepth * .18));
+  const gridDepth = travel * fitScale() / focalLength;
+  const gridSize = Math.max(14, Math.min(220, 40 * Math.pow(2, gridDepth)));
+  camera.style.setProperty('--folder-grid-size', `${gridSize}px`);
   for (const tile of world.children) {
     const position = project(tile.layout);
     tile.style.left = position.left + 'px';
@@ -513,6 +514,7 @@ homeSpace.addEventListener('lostpointercapture', () => {
 function sizeHomeCanvas() {
   if (stackedHome.matches) {
     homeScale = 1;
+    document.documentElement.style.setProperty('--home-grid-size', '40px');
     homeCanvas.style.removeProperty('width');
     homeCanvas.style.removeProperty('zoom');
     homeCanvasPosition.removeAttribute('style');
@@ -565,6 +567,7 @@ function zoomHomeScene(factor, clientX, clientY) {
   const left = (anchorX - canvas.left) * ratio - (anchorX - viewport.left);
   const top = (anchorY - canvas.top) * ratio - (anchorY - viewport.top);
   homeScale = scale;
+  document.documentElement.style.setProperty('--home-grid-size', `${Math.max(10, 40 * scale)}px`);
   homeCanvas.style.zoom = scale;
   homeSpace.scrollTo({ ...positionHomeCanvas(left, top), behavior: 'instant' });
   homeNavigationX = homeSpace.scrollLeft;
@@ -1133,31 +1136,6 @@ photoToggle.addEventListener('click', () => {
 });
 
 const garlandToggle = document.querySelector('.garland-toggle');
-const holidaySnow = document.querySelector('#holiday-snow');
-const flakes = document.createDocumentFragment();
-const snowLayers = [
-  { count: 36, size: 2, blur: .2, speed: 28, opacity: .65 },
-  { count: 24, size: 4, blur: .8, speed: 22, opacity: .75 },
-  { count: 14, size: 6, blur: 1.8, speed: 16, opacity: .8 }
-];
-for (const layer of snowLayers) {
-  for (let index = 0; index < layer.count; index++) {
-    const flake = document.createElement('i');
-    const duration = layer.speed + Math.random() * 9;
-    flake.style.left = `${Math.random() * 100}%`;
-    flake.style.setProperty('--flake-size', `${layer.size + Math.random() * 2}px`);
-    flake.style.setProperty('--flake-blur', `${layer.blur}px`);
-    flake.style.setProperty('--flake-opacity', layer.opacity);
-    flake.style.setProperty('--flake-duration', `${duration}s`);
-    const progress = Math.random();
-    flake.style.setProperty('--flake-delay', `${-progress * duration}s`);
-    flake.style.setProperty('--flake-static-top', `${progress * 100}%`);
-    flake.style.setProperty('--flake-drift', `${(Math.random() - .5) * 120}px`);
-    flakes.append(flake);
-  }
-}
-holidaySnow.querySelector('.snowflakes').append(flakes);
-
 function setGarland(visible) {
   document.querySelector('#holiday-garland').classList.toggle('lights-off', !visible);
   garlandToggle.setAttribute('aria-pressed', String(visible));

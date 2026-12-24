@@ -72,8 +72,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .space { position: relative; height: 100dvh; overflow: hidden; isolation: isolate; }
 .camera { position: absolute; inset: 0; overflow: clip; touch-action: none; cursor: grab; background:
-  linear-gradient(to right, rgb(255 255 255 / var(--folder-grid-opacity, .07)) 1px, transparent 1px) center top / 40px 40px,
-  linear-gradient(to bottom, rgb(255 255 255 / var(--folder-grid-opacity, .07)) 1px, transparent 1px) center top / 40px 40px,
+  linear-gradient(to right, rgb(255 255 255 / .07) 1px, transparent 1px) center top / var(--folder-grid-size, 40px) var(--folder-grid-size, 40px),
+  linear-gradient(to bottom, rgb(255 255 255 / .07) 1px, transparent 1px) center top / var(--folder-grid-size, 40px) var(--folder-grid-size, 40px),
   radial-gradient(ellipse at 54% 43%, #333 0%, #202020 43%, #101010 78%, #0a0a0a 100%); }
 .camera.dragging { cursor: grabbing; user-select: none; }
 .camera:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
@@ -264,8 +264,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 :root:has(.home-space:not([hidden])) {
   background:
-    linear-gradient(to right, #ffffff0d 1px, transparent 1px) center top / 40px 40px,
-    linear-gradient(to bottom, #ffffff0d 1px, transparent 1px) center top / 40px 40px,
+    linear-gradient(to right, #ffffff0d 1px, transparent 1px) center top / var(--home-grid-size, 40px) var(--home-grid-size, 40px),
+    linear-gradient(to bottom, #ffffff0d 1px, transparent 1px) center top / var(--home-grid-size, 40px) var(--home-grid-size, 40px),
     radial-gradient(ellipse at 62% 30%, #272727 0%, #161616 52%, #101010 100%);
 }
 body:has(:is(.shelf, .about-space):not([hidden])) .profile {
@@ -1110,42 +1110,9 @@ body:has(.resume-viewer[open]) { overflow: hidden; }
 
 
 
-.holiday-snow { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.stage:has(.home-switch[hidden]) .holiday-snow { display: none; }
-.snowflakes { position: absolute; inset: 0; }
-.snowflakes i {
-  position: absolute;
-  top: -24px;
-  width: var(--flake-size);
-  height: var(--flake-size);
-  border-radius: 50%;
-  background: #fff;
-  opacity: var(--flake-opacity);
-  filter: blur(var(--flake-blur));
-  animation: snow-fall var(--flake-duration) linear var(--flake-delay) infinite;
-}
-@keyframes snow-fall {
-  to { transform: translate(var(--flake-drift), calc(100dvh + 40px)); }
-}
-.snowbanks { position: absolute; inset: auto 0 0; height: clamp(48px, 10vh, 104px); }
-.snowbanks::before, .snowbanks::after { content: ""; position: absolute; inset: 0; }
-.snowbanks::before {
-  background:
-    radial-gradient(ellipse 38% 92% at 9% 115%, #bdc8d5 97%, transparent 100%),
-    radial-gradient(ellipse 40% 78% at 64% 115%, #aab9c8 97%, transparent 100%),
-    radial-gradient(ellipse 32% 93% at 100% 115%, #bac7d5 97%, transparent 100%);
-}
-.snowbanks::after {
-  background:
-    radial-gradient(ellipse 42% 72% at 29% 118%, #e0e7ee 97%, transparent 100%),
-    radial-gradient(ellipse 34% 57% at 85% 118%, #edf0f4 97%, transparent 100%);
-}
-@media (max-width: 1020px), (pointer: coarse) {
-  .snowbanks { display: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .snowflakes i { animation: none; top: var(--flake-static-top); }
-}
+/* The snowfall is decorative and does not intercept clicks or scroll. */
+body:has(.home-switch[hidden]) > [data-pixel-snow],
+body:has(.portfolio-intro[open]) > [data-pixel-snow] { display: none; }
 
 .comments-dialog .comments-submit { background: #fff; color: #181818; }
 
