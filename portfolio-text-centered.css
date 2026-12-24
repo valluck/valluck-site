@@ -1285,6 +1285,13 @@ body:has(.portfolio-intro[open]) > [data-pixel-snow] { display: none; }
 @media (min-width: 761px) {
   .home-canvas > .about-space { padding-inline-start: calc(var(--profile-width) + 20px); }
 }
+/* Align the first folder silhouette with the visible top of the About story. */
+@media (min-width: 1021px) {
+  .home-canvas > .shelf {
+    align-content: start;
+    padding-block-start: calc(clamp(16px, 4vw, 54px) + clamp(30px, 13vh, 150px) + clamp(14px, 2vw, 24px) - 14px);
+  }
+}
 .home-space[data-panning] { cursor: grabbing; user-select: none; }
 @media (max-width: 760px) {
   .home-canvas { grid-template-columns: 89% 106%; }
