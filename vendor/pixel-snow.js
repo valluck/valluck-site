@@ -40,7 +40,7 @@ function createSnow(columns, rows, options) {
     return {
         columns, rows, stride, options, stepMs: stepFor(options),
         random: options.random, flakes: [], particles: [], occupancy: new Uint8Array(size),
-        terrain: new Uint8Array(size), underside: new Uint8Array(size),
+        terrain: new Uint8Array(size), underside: new Uint8Array(size), slope: new Int8Array(size),
         clockMs: 0, remainderMs: 0, spawnAfterMs: 0, trimAfterMs: undefined,
         // Buried settled cells sleep here, keyed by grid index. They stay in the occupancy
         // grid and in the baked pile image, but the simulation no longer steps them.
@@ -309,6 +309,15 @@ function moveParticles(model, occupied) {
             particle.kind = 'loose';
         }
         else {
+            // A pixel touching the downhill edge of a folder follows its actual sloped silhouette.
+            const downhill = model.slope[cellIndex(model, x, y)];
+            if (downhill && !blocked(model, occupied, x + downhill, y)) {
+                particle.x += downhill;
+                if (!blocked(model, occupied, particle.x, y + 1)) particle.y++;
+                particle.kind = 'loose';
+                occupied[cellIndex(model, particle.x, particle.y)] = 1;
+                return true;
+            }
             let side = 0;
             if (particle.kind === 'settled') {
                 const pileTop = isPileTop(model, occupied, x, y);
@@ -412,6 +421,7 @@ function isAtRest(model, occupied, particle) {
     if (!blocked(model, occupied, x, y + 1) || !blocked(model, occupied, x, y - 1))
         return false;
     const index = cellIndex(model, x, y);
+    if (model.slope[index]) return false;
     return !(x > 0 && model.underside[index - 1]) && !(x < model.columns - 1 && model.underside[index + 1]);
 }
 /** Moves a flake one row and up to maxGustColumns columns, returning false at its first impact. */
@@ -641,33 +651,165 @@ function advanceSnow(model, elapsedMs) {
         tick(model);
     }
 }
-/** Rebuilds the union of obstacle rectangles, including the edges snow can spill under. */
+/** Portfolio adaptation: rasterize real silhouettes, rather than transparent border boxes. */
 function setTerrain(scene, rectangles) {
     wakeAll(scene);
     scene.terrain.fill(0);
     scene.underside.fill(0);
-    for (const { left, right, top, bottom } of rectangles) {
+    scene.slope.fill(0);
+    const folderTop = new Int32Array(scene.columns).fill(scene.rows);
+    for (const { left, right, top, bottom, slippery } of rectangles) {
         for (let y = top; y < bottom; y++) {
             scene.terrain.fill(1, cellIndex(scene, left, y), cellIndex(scene, right, y));
         }
-        if (bottom < scene.rows) {
-            scene.underside.fill(1, cellIndex(scene, left, bottom), cellIndex(scene, right, bottom));
+        if (slippery) {
+            for (let x = left; x < right; x++) folderTop[x] = Math.min(folderTop[x], top);
         }
+    }
+    // Mark only exposed undersides; the internal joins of a multi-piece silhouette are solid.
+    for (const { left, right, bottom } of rectangles) {
+        if (bottom >= scene.rows) continue;
+        for (let x = left; x < right; x++) {
+            const index = cellIndex(scene, x, bottom);
+            if (!scene.terrain[index]) scene.underside[index] = 1;
+        }
+    }
+    // Locate downhill directions on the exposed upper profile of the tab. Looking three
+    // cells ahead bridges stair steps produced by rasterizing its curved edge.
+    for (let x = 0; x < scene.columns; x++) {
+        const top = folderTop[x];
+        if (top <= -entryRows || top >= scene.rows) continue;
+        const index = cellIndex(scene, x, top - 1);
+        if (scene.terrain[index]) continue;
+        let side = 0, drop = 0;
+        for (const direction of [-1, 1]) {
+            for (let step = 1; step <= 3; step++) {
+                const nx = x + direction * step;
+                if (nx < 0 || nx >= scene.columns || folderTop[nx] < top) break;
+                const delta = folderTop[nx] - top;
+                // The outermost edge also releases snow, but never a hidden part of the folder.
+                if (delta > 0 && delta / step > drop) {
+                    side = direction;
+                    drop = delta / step;
+                    break;
+                }
+            }
+        }
+        if (side && x + side >= 0 && x + side < scene.columns &&
+            !scene.terrain[cellIndex(scene, x + side, top - 1)]) scene.slope[index] = side;
     }
 }
 
-/** Clips marked border boxes to the simulation grid. Untagged elements are never inspected. */
+/** Sample the actual macOS folder clip-path used in portfolio-design30.css. */
+function folderBackOutline(w, h) {
+    const points = [];
+    let x = 0, y = 10;
+    const add = (a, b) => { points.push([a * w / 100, b * h / 100]); x = a; y = b; };
+    const curve = (a, b, c, d, e, f) => {
+        const sx = x, sy = y;
+        for (let i = 1; i <= 8; i++) {
+            const t = i / 8, k = 1 - t;
+            add(k*k*k*sx + 3*k*k*t*a + 3*k*t*t*c + t*t*t*e,
+                k*k*k*sy + 3*k*k*t*b + 3*k*t*t*d + t*t*t*f);
+        }
+    };
+    add(0, 10);
+    curve(0,4,3,0,7,0); add(29,0);
+    curve(32,0,33,2,35,5); curve(37,9,38,11,40,11); add(93,11);
+    curve(97,11,100,15,100,21); add(100,90);
+    curve(100,96,97,100,93,100); add(7,100);
+    curve(3,100,0,96,0,90);
+    return points;
+}
+
+function radiusPair(value, w, h) {
+    const [a, b = a] = value.split(/\s+/);
+    const resolve = (part, axis) => Math.max(0, part.endsWith('%') ? parseFloat(part) * axis / 100 : parseFloat(part) || 0);
+    return [Math.min(w / 2, resolve(a, w)), Math.min(h / 2, resolve(b, h))];
+}
+
+/** Trace visible rounded corners, including the actual logo artwork instead of the enclosing button. */
+function roundedOutline(w, h, style) {
+    const corners = [
+        [style.borderTopLeftRadius, 0, 0, Math.PI],
+        [style.borderTopRightRadius, w, 0, Math.PI * 1.5],
+        [style.borderBottomRightRadius, w, h, 0],
+        [style.borderBottomLeftRadius, 0, h, Math.PI * .5],
+    ];
+    const result = [];
+    for (const [radius, x, y, angle] of corners) {
+        const [rx, ry] = radiusPair(radius, w, h);
+        const cx = x === 0 ? rx : x - rx;
+        const cy = y === 0 ? ry : y - ry;
+        for (let i = 0; i <= 8; i++) {
+            const a = angle + i * Math.PI / 16;
+            result.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+        }
+    }
+    return result;
+}
+
+/** Project the outline into the current viewport, following zoom, drag and hover tilt. */
+function projectOutline(element, box, points, w, h) {
+    let matrix = new DOMMatrix();
+    for (let node = element; node && node !== document.body; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        let transform = style.transform === 'none' ? new DOMMatrix() : new DOMMatrix(style.transform);
+        const rotation = style.rotate;
+        if (rotation && rotation !== 'none' && /^-?[\d.]+deg$/.test(rotation)) {
+            transform = new DOMMatrix().rotate(parseFloat(rotation)).multiply(transform);
+        }
+        matrix = transform.multiply(matrix);
+        if (node.classList.contains('home-canvas')) break;
+    }
+    const project = ([x, y]) => {
+        const p = matrix.transformPoint(new DOMPoint(x - w/2, y - h/2, 0, 1));
+        return [p.x / (p.w || 1), p.y / (p.w || 1)];
+    };
+    const bounds = [[0,0],[w,0],[w,h],[0,h]].map(project);
+    const minX = Math.min(...bounds.map(p => p[0])), maxX = Math.max(...bounds.map(p => p[0]));
+    const minY = Math.min(...bounds.map(p => p[1])), maxY = Math.max(...bounds.map(p => p[1]));
+    return points.map(point => {
+        const [x,y] = project(point);
+        return [box.left + (x-minX) * box.width / Math.max(0.001,maxX-minX),
+            box.top + (y-minY) * box.height / Math.max(0.001,maxY-minY)];
+    });
+}
+
+/** Rasterize the silhouette as column spans, sampling pixel centers instead of padding. */
 function measureObstacles(selector, scene, size, offsetX, offset) {
     const rectangles = [];
     for (const element of document.querySelectorAll(selector)) {
-        if (!element.getClientRects().length || getComputedStyle(element).visibility === 'hidden') continue;
+        const style = getComputedStyle(element);
+        if (!element.getClientRects().length || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
         const box = element.getBoundingClientRect();
+        const w = element.offsetWidth, h = element.offsetHeight;
+        if (!w || !h || box.right <= offsetX || box.left >= offsetX + scene.columns * size ||
+            box.bottom <= offset - entryRows * size || box.top >= offset + scene.rows * size) continue;
+        const slippery = element.classList.contains('folder-back');
+        const outline = slippery ? folderBackOutline(w, h) : roundedOutline(w, h, style);
+        const polygon = projectOutline(element, box, outline, w, h);
         const left = Math.max(0, Math.floor((box.left - offsetX) / size));
         const right = Math.min(scene.columns, Math.ceil((box.right - offsetX) / size));
-        const top = Math.max(-entryRows, Math.floor((box.top - offset) / size));
-        const bottom = Math.min(scene.rows, Math.ceil((box.bottom - offset) / size));
-        if (box.width > 0 && box.height > 0 && left < right && top < bottom) {
-            rectangles.push({ left, right, top, bottom });
+        let last;
+        for (let column = left; column < right; column++) {
+            const x = offsetX + (column + .5) * size;
+            const intersections = [];
+            for (let i = 0; i < polygon.length; i++) {
+                const [ax, ay] = polygon[i], [bx, by] = polygon[(i + 1) % polygon.length];
+                if ((ax <= x && bx > x) || (bx <= x && ax > x)) {
+                    intersections.push(ay + (by - ay) * (x - ax) / (bx - ax));
+                }
+            }
+            if (intersections.length < 2) { last = undefined; continue; }
+            const top = Math.max(-entryRows, Math.ceil((Math.min(...intersections) - offset) / size - .5));
+            const bottom = Math.min(scene.rows, Math.ceil((Math.max(...intersections) - offset) / size - .5));
+            if (top >= bottom) { last = undefined; continue; }
+            if (last && last.right === column && last.top === top && last.bottom === bottom) last.right++;
+            else {
+                last = { left: column, right: column + 1, top, bottom, slippery };
+                rectangles.push(last);
+            }
         }
     }
     return rectangles;

@@ -1,4 +1,4 @@
-import { mountPixelSnow } from './vendor/pixel-snow.js';
+import { mountPixelSnow } from './vendor/pixel-snow.js?v=shape-collisions';
 
 // Pixel Snow by Andrey Anashkin; MIT, included in vendor/pixel-snow.LICENSE.txt.
 window.portfolioReady.then(() => {
@@ -13,7 +13,7 @@ window.portfolioReady.then(() => {
     scroll: 'fixed',
     mobile: 'simple',
     zIndex: 900,
-    selector: '.folder-art, .profile, .about-movable, .home-switch, [data-snow-obstacle]',
+    selector: '.folder-back, .folder-front, .folder-preview:not([hidden]), .profile-card, .profile-player, .work-logo, .education-logo, .about-resume img, .home-switch, [data-snow-obstacle]',
   });
   let active;
   function sync() {
